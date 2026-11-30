@@ -23,6 +23,6 @@ test.describe('Password reset UI', () => {
     await page.click('button[type="submit"]')
 
     // Payload shows success even when email unknown — assert no hard error UI
-    await expect(page.locator('.form-submit button')).toBeEnabled()
+    await expect(page.locator('.payload-toast-item--error')).toHaveCount(0)
   })
 })

@@ -1,15 +1,32 @@
 // @vitest-environment node
+import { randomUUID } from 'node:crypto'
+import { sql, type MigrateUpArgs } from '@payloadcms/db-sqlite'
 import { getPayload, Payload } from 'payload'
 import config from '@/payload.config'
 
-import { describe, it, beforeAll, expect } from 'vitest'
+import { describe, it, beforeAll, afterAll, expect } from 'vitest'
 
 let payload: Payload
 
 describe('API', () => {
+  // App-scoped collections (blog) take their `app` from CHAIBUILDER_APP_KEY,
+  // so the suite seeds its own app instead of relying on a local .env.
+  const appId = `test-app-${randomUUID()}`
+  const previousAppKey = process.env.CHAIBUILDER_APP_KEY
+  let db: MigrateUpArgs['db']
+
   beforeAll(async () => {
+    process.env.CHAIBUILDER_APP_KEY = appId
     const payloadConfig = await config
     payload = await getPayload({ config: payloadConfig })
+    db = (payload.db as unknown as { drizzle: MigrateUpArgs['db'] }).drizzle
+    await db.run(sql`INSERT INTO "apps" ("id", "name") VALUES (${appId}, 'Test app')`)
+  })
+
+  afterAll(async () => {
+    await db.run(sql`DELETE FROM "apps" WHERE "id" = ${appId}`)
+    if (previousAppKey === undefined) delete process.env.CHAIBUILDER_APP_KEY
+    else process.env.CHAIBUILDER_APP_KEY = previousAppKey
   })
 
   it('fetches users', async () => {

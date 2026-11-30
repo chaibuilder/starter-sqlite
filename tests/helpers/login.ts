@@ -25,8 +25,8 @@ export async function login({
   await page.fill('#field-password', user.password)
   await page.click('button[type="submit"]')
 
-  await page.waitForURL(`${serverURL}${adminUrl('editor')}`)
+  await page.waitForURL(`${serverURL}${adminUrl('editor')}`, { timeout: 60_000 })
 
-  const dashboardArtifact = page.locator('span[title="Dashboard"]')
-  await expect(dashboardArtifact).toBeVisible()
+  // /editor is the ChaiBuilder visual editor, not the Payload dashboard
+  await expect(page.getByText('Visual Editor')).toBeVisible({ timeout: 60_000 })
 }

@@ -1,7 +1,33 @@
-import type { Field } from 'payload'
+import type { Field, FieldHook } from 'payload'
+
+/** Lower-case, hyphen-separated: "My First Post!" -> "my-first-post". */
+const formatSlug = (input: string): string =>
+  input
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '')
+
+/**
+ * Fills the slug from another field (the title by default) when it is left empty, and
+ * normalises one that was typed in. Same behaviour as the Blog Categories slug.
+ */
+const slugHook =
+  (sourceField: string): FieldHook =>
+  ({ value, data }) => {
+    if (typeof value === 'string' && value.trim()) return formatSlug(value)
+    const source = data?.[sourceField]
+    if (typeof source === 'string' && source.trim()) return formatSlug(source)
+    return value
+  }
 
 export const slugField = (
-  options: { localized?: boolean; required?: boolean; admin?: any } = {},
+  options: {
+    localized?: boolean
+    required?: boolean
+    admin?: any
+    /** Field the slug is generated from when left empty. Defaults to `title`. */
+    sourceField?: string
+  } = {},
 ): Field => ({
   name: 'slug',
   type: 'text',
@@ -11,6 +37,9 @@ export const slugField = (
   localized: options.localized || false,
   admin: {
     ...(options.admin !== undefined ? options.admin : { position: 'sidebar' }),
+  },
+  hooks: {
+    beforeValidate: [slugHook(options.sourceField ?? 'title')],
   },
   validate: (val: string | null | undefined) => {
     const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/

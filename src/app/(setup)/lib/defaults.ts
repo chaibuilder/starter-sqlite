@@ -84,7 +84,7 @@ export const DEFAULT_BLOCKS = [
   },
   {
     "styles": "#styles:,h-10 w-auto object-contain",
-    "image": "https://www.chaibuilder.com/api/media/file/lockup-horizontal-light-ZUc9GXsCiv.png",
+    "image": "https://chaibuilder.com/brand/chaibuilder-logo.svg",
     "width": "300",
     "height": "80",
     "mobileImage": "",

@@ -91,7 +91,7 @@ Any host that runs Next.js works — the process is the same. On Netlify, the
 settings screen is **Site configuration → Environment variables → Import from a
 .env file**, then redeploy.
 
-Requires Node.js 20.9+ and pnpm 9+.
+Requires Node.js ^22.22.2 || ^24.15.0 || >=26 (24 LTS recommended) and pnpm 9+.
 
 ## Environment variables
 

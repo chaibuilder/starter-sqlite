@@ -54,8 +54,8 @@ importers:
         specifier: ^0.5.11
         version: 0.5.11(tailwindcss@4.3.4)
       chaipro:
-        specifier: 0.5.4
-        version: 0.5.4(5225b7dd754267733048b14371c6b6e9)
+        specifier: 0.6.1
+        version: 0.6.1(5225b7dd754267733048b14371c6b6e9)
       cnfast:
         specifier: ^0.0.8
         version: 0.0.8
@@ -3679,8 +3679,8 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  chaipro@0.5.4:
-    resolution: {integrity: sha512-DtKvQpDbTcvvQUC6hrjrK/x5+5Veep7+fjusXMFb/4N1E+CUujU3xjkfV9f+Ia/4mkpgxkHH2CFiplkJMNk2/Q==}
+  chaipro@0.6.1:
+    resolution: {integrity: sha512-AToZIdjMFiL+NhTh0uzV3M41E0Ae31F1oJRBUhxXleSa2rUlpQp5B7XT7HT4sS6Cg7zc7Tz6a7aql8JH5BJOGg==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -4912,6 +4912,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   global-modules@1.0.0:
     resolution: {integrity: sha512-sKzpEkf11GpOFuw0Zzjzmt4B4UZwjOcG757PPvrfhxcLFbq0wpsgpOqxpxtxFiCG4DtG93M6XRVbF2oGdev7bg==}
@@ -7108,6 +7109,7 @@ packages:
 
   tw-animate-css@1.4.0:
     resolution: {integrity: sha512-7bziOlRqH0hJx80h/3mbicLW7o8qLsH5+RaLR2t+OHM3D0JlWGODQKQ4cxbK7WlvmUxpcj6Kgu6EKqjrGFe3QQ==}
+    deprecated: Versions prior to 1.5.0 are no longer maintained. Please update to version 1.5.0+
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -11130,7 +11132,7 @@ snapshots:
 
   chai@6.3.0: {}
 
-  chaipro@0.5.4(5225b7dd754267733048b14371c6b6e9):
+  chaipro@0.6.1(5225b7dd754267733048b14371c6b6e9):
     dependencies:
       '@ai-sdk/react': 3.0.221(react@19.3.1)(zod@4.3.5)
       '@floating-ui/dom': 1.7.4

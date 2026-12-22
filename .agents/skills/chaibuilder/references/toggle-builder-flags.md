@@ -1,8 +1,3 @@
----
-name: toggle-builder-flags
-description: Toggles ChaiBuilder editor flags, server and client feature plugins, and browser experimental feature flags in a ChaiBuilder project. Use when asked to enable or disable builder flags, turn plugins on or off, hide or show editor panels, toggle dark mode or design tokens, or register a custom experimental feature flag.
----
-
 # Toggle ChaiBuilder Builder Flags
 
 You are toggling ChaiBuilder editor flags, feature plugins, or experimental browser flags in the user's ChaiBuilder project, at the user's request.

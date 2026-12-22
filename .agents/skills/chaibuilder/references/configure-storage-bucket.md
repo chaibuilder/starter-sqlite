@@ -1,8 +1,3 @@
----
-name: configure-storage-bucket
-description: Configures S3-compatible object storage (Cloudflare R2, Amazon S3, Supabase Storage, or custom endpoint) for Media uploads in a ChaiBuilder starter-sqlite project. Use when the user asks to configure a storage bucket, set up R2 or S3 media uploads, fix ephemeral upload warnings on /setup, or wire BUCKET_NAME and S3 credentials.
----
-
 # Configure Storage Bucket
 
 You are configuring S3-compatible object storage for Media uploads in the user's ChaiBuilder project, at the user's request.
@@ -123,7 +118,7 @@ Note for the user: no database migration is needed because `src/collections/Medi
    - Also make sure `CHAIBUILDER_APP_KEY` exists on the target environment as a canonical UUID.
 
 5. If the user selected **Cloudflare** sync:
-   - On the ChaiBuilder `cf` + `vinext` Workers stack (see `deploy-cloudflare`), declare `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_REGION`, and `S3_ENDPOINT` (if required) under `bindings.secret()` in `cloudflare.config.ts`, then upload them with:
+   - On the ChaiBuilder `cf` + `vinext` Workers stack (see [deploy-cloudflare.md](./deploy-cloudflare.md)), declare `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_REGION`, and `S3_ENDPOINT` (if required) under `bindings.secret()` in `cloudflare.config.ts`, then upload them with:
      ```bash
      npx cf workers secrets bulk --worker <worker-name> --secrets @secrets.json
      ```

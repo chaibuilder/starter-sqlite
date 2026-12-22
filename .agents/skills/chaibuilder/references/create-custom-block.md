@@ -1,8 +1,3 @@
----
-name: create-custom-block
-description: Create and register a custom React Server Component ChaiBuilder block (`constants.ts`, `config.ts`, `component.tsx`) with optional client island and `blockDataProviders` entry. Use when the user asks to create a custom block, add a new block to ChaiBuilder, or build a hero/section/card/container block for the editor and live site.
----
-
 # Create a ChaiBuilder Custom Block
 
 You are creating and registering a custom block in the user's ChaiBuilder project, at the user's request.

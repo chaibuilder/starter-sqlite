@@ -1,8 +1,3 @@
----
-name: upgrade-chaipro
-description: Safely upgrades the chaipro package in a ChaiBuilder starter-sqlite project, updates pnpm-workspace.yaml, checks peer compatibility and SQLite schema diffs, regenerates artifacts, and verifies build, tests, and live pages. Use when the user asks to upgrade chaipro, bump chaipro to latest or a specific version, update ChaiBuilder Pro, or check chaipro schema migrations.
----
-
 # Upgrade chaipro
 
 You are upgrading `chaipro` in the user's ChaiBuilder project, at the user's request.

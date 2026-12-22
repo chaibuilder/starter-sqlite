@@ -1,8 +1,3 @@
----
-name: add-multilingual
-description: Adds multilingual support to a ChaiBuilder and Payload CMS project using SQLite/libsql. Use when asked to add languages, enable localization, configure multilingualPlugin, set fallbackLang and languages on apps, or enable the editor language switcher.
----
-
 # Add Multilingual Support
 
 You are enabling multilingual authoring and rendering in the user's ChaiBuilder and Payload CMS project, at the user's request.
@@ -170,7 +165,7 @@ i18nProps: ['errorMessage', 'successMessage'],
    - Calls `cb.generateMetaData(metadataPayload)` in `generateMetadata`, which emits canonical URLs and `hreflang` alternates automatically.
    - Note: `cb.generateMetaData` defaults `og:locale` to `en_CA` for `en` and `fr_CA` for `fr`. Pass a transform function as the second argument if your site uses different regions (for example `en_US` or `fr_FR`).
 3. Confirm `src/app/sitemap.ts` loops over `payloadCfg.localization.locales` and calls `cb.getBaseSlugs` for non-default locales (already present in `starter-sqlite`).
-4. Note for content work: after setup, pages can be translated inside the editor (AI translation button) or in bulk through MCP (see the `connect-mcp` skill).
+4. Note for content work: after setup, pages can be translated inside the editor (AI translation button) or in bulk through MCP (see [connect-mcp.md](./connect-mcp.md)).
 
 ---
 
@@ -202,7 +197,7 @@ Print this summary table followed by the single bold completion line:
 | Theme published | refreshes `apps_online` | `/admin/editor` | `<done/pending>` |
 | Checks | `generate:types`, `tsc --noEmit`, `lint`, `build` | project root | `<pass/fail>` |
 
-Note: translate pages later in the editor or through MCP using the `connect-mcp` skill.
+Note: translate pages later in the editor or through MCP using [connect-mcp.md](./connect-mcp.md).
 
 **Multilingual support is configured and verified.**
 

@@ -1,8 +1,3 @@
----
-name: deploy-vercel
-description: Deploy a ChaiBuilder starter-sqlite project to Vercel in one production deploy without /setup migration timeouts. Use when asked to "deploy to Vercel", "ship to Vercel", "push to production on Vercel", or "set up Turso and Vercel".
----
-
 # Deploy ChaiBuilder to Vercel
 
 You are deploying the user's ChaiBuilder project (`starter-sqlite`) to Vercel, at the user's request.
@@ -214,7 +209,7 @@ Delete all temporary secret files immediately:
 ```bash
 rm -rf "$TMP_DIR"
 ```
-If `BUCKET_NAME` is not set in Vercel production env, record a reminder for Step 9 to run the optional `configure-storage-bucket` skill.
+If `BUCKET_NAME` is not set in Vercel production env, record a reminder for Step 9 to follow [configure-storage-bucket.md](./configure-storage-bucket.md).
 
 ## STEP 7 — Deploy to Vercel
 Run one production deploy:
@@ -251,7 +246,7 @@ Print exactly this table and line:
 | Database | Remote libSQL (`DATABASE_URL` set as sensitive secret) |
 | Env vars set | `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `PAYLOAD_SECRET`, `CHAIBUILDER_APP_KEY`, `NEXT_PUBLIC_SERVER_URL` |
 | Verification | `/` HTTP 200 (no `/setup` redirect), `/admin/login` HTTP 200 |
-| Optional next skills | `configure-storage-bucket` (if `BUCKET_NAME` is unset), `connect-mcp` (for `/api/mcp`) |
+| Optional next guides | [configure-storage-bucket.md](./configure-storage-bucket.md) (if `BUCKET_NAME` is unset), [connect-mcp.md](./connect-mcp.md) (for `/api/mcp`) |
 
 **ChaiBuilder is deployed to Vercel and ready at `<deployment-url>/admin/login`.**
 

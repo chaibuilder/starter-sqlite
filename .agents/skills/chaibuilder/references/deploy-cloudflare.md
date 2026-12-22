@@ -1,8 +1,3 @@
----
-name: deploy-cloudflare
-description: Adapt and deploy a ChaiBuilder starter-sqlite project to Cloudflare Workers using vinext, @cloudflare/vite-plugin, and the cf CLI. Use when asked to "deploy to Cloudflare", "deploy to Cloudflare Workers", "run on Workers with vinext", or "host on workers.dev".
----
-
 # Deploy ChaiBuilder to Cloudflare Workers
 
 You are adapting and deploying the user's ChaiBuilder project (`starter-sqlite`) to Cloudflare Workers, at the user's request.

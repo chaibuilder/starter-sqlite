@@ -1,8 +1,3 @@
----
-name: connect-mcp
-description: Connect an AI client (Claude Code, Cursor, Claude Desktop, VS Code, Codex, or Antigravity) to this ChaiBuilder site's Streamable HTTP MCP server (`/api/mcp`) with a Payload API key, and verify the connection live. Use when the user asks to connect MCP, set up Claude/Cursor/Codex/VS Code/Antigravity for ChaiBuilder, generate or configure a ChaiBuilder API key, or troubleshoot 401/403/405/406 errors on `/api/mcp`.
----
-
 # Connect an AI Client to ChaiBuilder MCP
 
 You are connecting an AI client to this ChaiBuilder site's MCP endpoint (`/api/mcp`), at the user's request.

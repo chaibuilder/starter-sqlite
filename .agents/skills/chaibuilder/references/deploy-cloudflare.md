@@ -1,11 +1,11 @@
 # Deploy ChaiBuilder to Cloudflare Workers
 
-You are adapting and deploying the user's ChaiBuilder project (`starter-sqlite`) to Cloudflare Workers, at the user's request.
+You are adapting and deploying the user's ChaiBuilder project to Cloudflare Workers, at the user's request.
 
 ## CONTEXT (why the steps look the way they do)
-- `starter-sqlite` does not ship `cloudflare.config.ts`, `vite.config.ts`, `src/vinext/`, or `scripts/vinext/` out of the box. You must add them before building for Workers.
+- A default ChaiBuilder project does not ship `cloudflare.config.ts`, `vite.config.ts`, `src/vinext/`, or `scripts/vinext/` out of the box. You must add them before building for Workers.
 - The ChaiBuilder Cloudflare Workers stack runs `vinext` on Vite 8 with `@cloudflare/vite-plugin`, `nodejs_compat`, compatibility date `2026-11-10`, and the `cf` CLI (`cf deploy --prebuilt`).
-- Local SQLite files (`file:./payload.db`) do not exist on Workers. `starter-sqlite` uses `@payloadcms/db-sqlite` with `@libsql/client` (`createLibsqlDB` from `chaipro/db/libsql`). Use a remote libSQL/Turso database with `DATABASE_URL` and `DATABASE_AUTH_TOKEN` declared as `bindings.secret()`.
+- Local SQLite files (`file:./payload.db`) do not exist on Workers. SQLite-based ChaiBuilder projects use `@payloadcms/db-sqlite` with `@libsql/client` (`createLibsqlDB` from `chaipro/db/libsql`). Use a remote libSQL/Turso database with `DATABASE_URL` and `DATABASE_AUTH_TOKEN` declared as `bindings.secret()`.
 - `chaipro/db/d1` exports `createD1Db` (deprecated alias `createD1DB`) for ChaiBuilder's Drizzle handle, but `@payloadcms/db-sqlite` expects `@libsql/client` instead of a D1 binding. Keep remote libSQL/Turso unless you replace Payload's DB adapter.
 - Media storage options on Workers:
   - **R2 binding (recommended):** install `@payloadcms/storage-r2` matching the project's Payload version (`3.88.0`), bind `MEDIA_BUCKET`, and register `R2ClientUploadHandler` in `admin.dependencies` before running `pnpm generate:importmap`. Without that import-map entry, `/admin` renders blank.
@@ -14,8 +14,8 @@ You are adapting and deploying the user's ChaiBuilder project (`starter-sqlite`)
 - Only secrets declared with `bindings.secret()` in `cloudflare.config.ts` appear on `process.env` inside the Worker.
 - Workers cannot load native addons (`sharp` or `konva`'s Node `canvas` entry). Server builds swap `sharp` to `src/vinext/sharp-stub.ts` (`export default undefined`), so uploads made on Workers have no resized variants.
 - `workerd` forbids `crypto.getRandomValues` (and `nanoid`) in global scope. `src/app/(frontend)/[[...slug]]/page.tsx` currently calls `registerProjectFonts()`, `loadWebBlocks()`, and `registerCustomBlocks()` at module top level; move them into a lazy per-isolate helper awaited inside request handlers.
-- PBKDF2 gap: `starter-sqlite` pins Payload `3.88.0`, which hashes passwords with `25000` PBKDF2-SHA256 iterations (under `workerd`'s `100000` cap). If you upgrade to Payload `3.90.0+` (`600000` iterations, prefix `pbkdf2-sha256-v1:`), add `src/vinext/crypto.workers.ts` with `@noble/hashes` and the `pbkdf2CryptoOnServer()` Vite transform, and use the Workers Paid plan (about 0.6 s CPU per login).
-- Page-style dedup gap: `src/vinext/platform-setup.workers.ts` uses `setChaiGlobalCssSource` to read `public/chaistyles.css` from the `ASSETS` binding instead of disk. In `chaipro@0.6.1` installed in this starter, `setChaiGlobalCssSource` is not exported yet (it exists only in the vendored `payload-cms` `src/pro` build). Without it, Workers page renders fall back to unfiltered inline CSS until `chaipro` exports it.
+- PBKDF2 gap: Projects on Payload `3.88.0`, which hashes passwords with `25000` PBKDF2-SHA256 iterations (under `workerd`'s `100000` cap). If you upgrade to Payload `3.90.0+` (`600000` iterations, prefix `pbkdf2-sha256-v1:`), add `src/vinext/crypto.workers.ts` with `@noble/hashes` and the `pbkdf2CryptoOnServer()` Vite transform, and use the Workers Paid plan (about 0.6 s CPU per login).
+- Page-style dedup gap: `src/vinext/platform-setup.workers.ts` uses `setChaiGlobalCssSource` to read `public/chaistyles.css` from the `ASSETS` binding instead of disk. In the `chaipro` version installed in this starter (including `0.5.4` and `0.6.1`), `setChaiGlobalCssSource` is not exported yet (it exists only in the vendored `payload-cms` `src/pro` build). Without it, Workers page renders fall back to unfiltered inline CSS until `chaipro` exports it.
 - Cloudflare caps uploaded Worker sourcemaps at 60 MiB. Set `sourcemap: false` on the `rsc` and `ssr` Vite environments.
 - Every custom domain attached in the dashboard must also appear in `cloudflare.config.ts` under `domains`, or the next `cf deploy` detaches it.
 
@@ -298,7 +298,7 @@ Print exactly this table and line:
 | Database | Remote libSQL (`DATABASE_URL` + `DATABASE_AUTH_TOKEN` secrets) |
 | Media storage | `R2 binding (MEDIA_BUCKET)` or `S3 secrets` |
 | ISR / data cache | Workers KV (`VINEXT_KV_CACHE`) |
-| Known gaps | No `sharp` resizing; `setChaiGlobalCssSource` not in `chaipro@0.6.1` yet; Payload `3.90+` requires `crypto.workers.ts` shim |
+| Known gaps | No `sharp` resizing; `setChaiGlobalCssSource` not exported by installed `chaipro` yet; Payload `3.90+` requires `crypto.workers.ts` shim |
 
 **ChaiBuilder is deployed to Cloudflare Workers and ready at `<server-url>/admin/login`.**
 

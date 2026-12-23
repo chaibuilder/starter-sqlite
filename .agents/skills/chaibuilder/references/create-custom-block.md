@@ -370,7 +370,7 @@ Print exactly this and nothing else:
 ---
 
 ## ERRORS (print one line, then stop)
-- No blocks index: `No src/blocks/index.ts or blocks/index.ts found. Set up the project first with /skills/create-new-project.md.`
+- No blocks index: `No src/blocks/index.ts or blocks/index.ts found. Ensure the ChaiBuilder starter is initialized with a blocks index before adding custom blocks.`
 - Type exists: `A block with type <BlockType> already exists. Pick another name or edit the existing block.`
 - Blocks not wired: `The editor or the page route doesn't call <registerFn>. Import and call it in both before adding blocks.`
 - Type check fails: `tsc found errors in <blocksDir>/<block-name>. Fix the reported lines and run Step 8 again.`

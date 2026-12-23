@@ -8,7 +8,7 @@ You are enabling multilingual authoring and rendering in the user's ChaiBuilder 
 - `multilingualPlugin()` has no options. It adds the `AI_EDIT_LANG_PAGE` action for AI translation. The client plugin adds the language switcher, add-language overlay, and no-language-page dialog.
 - Site languages live in database columns named `fallbackLang` and `languages` (camelCase in SQLite, not snake_case). `languages` stores only the **additional** locales as a JSON array string (for example `["fr"]` when `fallbackLang` is `"en"`).
 - The editor reads the draft `apps` row. Public pages read `apps_online`, which is refreshed when you publish the theme in the editor.
-- Rendering localized routes and `hreflang` alternates is built into ChaiBuilder core. `starter-sqlite` already renders `<html lang={page.lang}>` and builds localized sitemap entries.
+- Rendering localized routes and `hreflang` alternates is built into ChaiBuilder core. The ChaiBuilder project already renders `<html lang={page.lang}>` and builds localized sitemap entries.
 
 ## RULES
 
@@ -50,7 +50,7 @@ Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after ea
 5. Read `src/app/sitemap.ts` and confirm it reads `payloadCfg.localization.locales` and calls `cb.getBaseSlugs(collection.slug, locale !== defaultLocale ? { lang: locale } : undefined)`.
 6. Read `src/app/(setup)/lib/create-app-record.ts` to note the default `fallbackLang` inserted for new sites.
 7. Inspect `src/blocks/` configs (such as `src/blocks/form/config.ts`) for `i18nProps`.
-8. Check which Payload collections already mark fields `localized: true` (`Blog`, `BlogCategories`, and `SiteConfig` already do in `starter-sqlite`).
+8. Check which Payload collections already mark fields `localized: true` (`Blog`, `BlogCategories`, and `SiteConfig` already do by default).
 
 ---
 
@@ -116,7 +116,7 @@ This registers the language switcher in the top bar and SEO panel (`CHAI_SLOT_ID
 
 ## STEP 5 — Update site languages in SQLite
 
-In `starter-sqlite`, the SQLite migration (`src/migrations/20260802_094413_initial.ts`) defines these exact camelCase columns on **both** `apps` and `apps_online`:
+In SQLite-based ChaiBuilder projects, the initial migration (`src/migrations/20260802_094413_initial.ts`) defines these exact camelCase columns on **both** `apps` and `apps_online`:
 
 - `` `fallbackLang` `` (`text DEFAULT 'en'`)
 - `` `languages` `` (`text DEFAULT '[]'`) — JSON array string of **additional** locales only (do NOT include `fallbackLang`).
@@ -161,10 +161,10 @@ i18nProps: ['errorMessage', 'successMessage'],
 ```
 
 2. Confirm `src/app/(frontend)/[[...slug]]/page.tsx`:
-   - Renders `<html className={`scroll-smooth`} lang={page.lang}>` (already present in `starter-sqlite`).
+   - Renders `<html className={`scroll-smooth`} lang={page.lang}>` (already present by default).
    - Calls `cb.generateMetaData(metadataPayload)` in `generateMetadata`, which emits canonical URLs and `hreflang` alternates automatically.
    - Note: `cb.generateMetaData` defaults `og:locale` to `en_CA` for `en` and `fr_CA` for `fr`. Pass a transform function as the second argument if your site uses different regions (for example `en_US` or `fr_FR`).
-3. Confirm `src/app/sitemap.ts` loops over `payloadCfg.localization.locales` and calls `cb.getBaseSlugs` for non-default locales (already present in `starter-sqlite`).
+3. Confirm `src/app/sitemap.ts` loops over `payloadCfg.localization.locales` and calls `cb.getBaseSlugs` for non-default locales (already present by default).
 4. Note for content work: after setup, pages can be translated inside the editor (AI translation button) or in bulk through MCP (see [connect-mcp.md](./connect-mcp.md)).
 
 ---

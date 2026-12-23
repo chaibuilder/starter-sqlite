@@ -9,7 +9,7 @@ You are upgrading `chaipro` in the user's ChaiBuilder project, at the user's req
 - `pnpm-workspace.yaml` also has an `overrides` block that pins the Payload stack (`payload`, `@payloadcms/ui`, `@payloadcms/storage-s3`, `@payloadcms/plugin-cloud-storage`, `@payloadcms/db-sqlite`) so nested plugins do not pull a second `@payloadcms/ui`. `.npmrc` sets `legacy-peer-deps=true`.
 - `src/payload.config.ts` intentionally omits `prodMigrations` because migrating inside `payload.init` hits an interactive prompt during `next build` against Drizzle-pushed databases. Pending migrations are applied explicitly with `pnpm payload migrate`.
 - Not every `chaipro` release changes the SQLite schema. For example, upgrading from `0.5.3` to `0.5.4` required a migration (`src/migrations/20261130_065538_chaipro_0_5_4.ts` registered in `src/migrations/index.ts`), while upgrading from `0.5.4` to `0.6.1` had no SQLite schema diff and changed only `package.json`, `pnpm-workspace.yaml`, and `pnpm-lock.yaml`. Never create empty migrations.
-- `chaipro` versions can raise Node engine requirements (for example, `starter-sqlite` specifies `"node": ">=20.9.0"` while `chaipro@0.6.1` specifies `"engines": { "node": ">=22" }`). Always compare `engines` and `peerDependencies`.
+- `chaipro` versions can raise Node engine requirements (for example, the project specifies `"node": ">=20.9.0"` while `chaipro@0.6.1` specifies `"engines": { "node": ">=22" }`). Always compare `engines` and `peerDependencies`.
 - Follow `AGENTS.md` naming (`ChaiBuilder` or `CHAIBUILDER`) and check `.agents/skills/payload/SKILL.md` if you need Payload migration details. Check for an existing dev server before starting one, and stop any temporary server after live checks.
 
 ## RULES
@@ -92,7 +92,7 @@ If `git status --short` shows unrelated uncommitted edits, warn the user before 
 
 Compare `node_modules/chaipro/package.json` (`engines` and `peerDependencies`) with `package.json` and `pnpm-workspace.yaml`:
 
-1. **Node engine:** Compare `node -v` against `chaipro`'s `engines.node` (for example, `>=22`). Flag if `starter-sqlite/package.json` `engines.node` (`>=20.9.0`) is lower than the new `chaipro` requirement.
+1. **Node engine:** Compare `node -v` against `chaipro`'s `engines.node` (for example, `>=22`). Flag if the project `package.json` `engines.node` (`>=20.9.0`) is lower than the new `chaipro` requirement.
 2. **Core peer dependencies:** Check compatibility of:
    - `payload` (and `@payloadcms/ui`, `@payloadcms/richtext-lexical`, `@payloadcms/db-sqlite`, `@payloadcms/storage-s3`, `@payloadcms/plugin-seo`)
    - `next` (and `@next/third-parties`, `eslint-config-next`)

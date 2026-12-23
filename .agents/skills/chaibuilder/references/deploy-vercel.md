@@ -1,9 +1,9 @@
 # Deploy ChaiBuilder to Vercel
 
-You are deploying the user's ChaiBuilder project (`starter-sqlite`) to Vercel, at the user's request.
+You are deploying the user's ChaiBuilder project to Vercel, at the user's request.
 
 ## CONTEXT (why the steps look the way they do)
-- `starter-sqlite` uses Next.js (`16.4.6`), Payload CMS (`3.88.0`), `@payloadcms/db-sqlite`, and `@libsql/client`.
+- The ChaiBuilder SQLite project uses Next.js (`16.4.6`), Payload CMS (`3.88.0`), `@payloadcms/db-sqlite`, and `@libsql/client`.
 - Required production variables are `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `PAYLOAD_SECRET`, `CHAIBUILDER_APP_KEY`, and `NEXT_PUBLIC_SERVER_URL`.
 - `src/proxy.ts` calls `isConfigured()` from `src/lib/is-configured.ts` (`DATABASE_URL`, `PAYLOAD_SECRET`, `CHAIBUILDER_APP_KEY`). If any of these three variables is unset, every route redirects to `/setup`.
 - `src/payload.config.ts` disables `prodMigrations` intentionally so `next build` never runs migrations or hangs on interactive prompts.

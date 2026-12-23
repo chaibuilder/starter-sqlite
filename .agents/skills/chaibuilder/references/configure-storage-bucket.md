@@ -40,7 +40,7 @@ Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after ea
 
 Inspect the repo without printing any secret values:
 
-1. Check the lockfile to set `<pm>` (`pnpm` in `starter-sqlite`).
+1. Check the lockfile to set `<pm>` (`pnpm` when `pnpm-lock.yaml` is present).
 2. Confirm these files match the expected wiring:
    - `src/payload.config.ts` (`mediaStorageActive`, `s3Storage`, `forcePathStyle: true`)
    - `src/utilities/getAppStoragePrefix.ts` (`getMediaStoragePrefix()`, `UUID_RE`)
@@ -144,7 +144,7 @@ If the user serves images directly from a public bucket URL or custom CDN domain
      hostname: '<public-bucket-or-cdn-hostname>',
    },
    ```
-3. Note: `starter-sqlite` does not read a separate public bucket URL env var. Direct public URLs require explicit app-level URL generation if you bypass `/api/media/file/**`.
+3. Note: The ChaiBuilder project does not read a separate public bucket URL env var. Direct public URLs require explicit app-level URL generation if you bypass `/api/media/file/**`.
 
 ## STEP 5 — Verify
 
@@ -155,7 +155,7 @@ If the user serves images directly from a public bucket URL or custom CDN domain
    ```bash
    pnpm build
    ```
-   (Use `<pm> build` for non-pnpm lockfiles. In `starter-sqlite`, `pnpm build` runs `scripts/generate-chaistyles.mjs` and then `next build`.)
+   (Use `<pm> build` for non-pnpm lockfiles. Typically `<pm> build` runs `scripts/generate-chaistyles.mjs` and then `next build`.)
 3. Start or restart the app server (use `pnpm dev` or the deployed URL) so new `.env` values load.
 4. Perform a test upload in `<admin-route>/collections/media` (default: `/admin/collections/media`):
    - Upload a small test image with an `alt` text (required field in `src/collections/Media.ts`).

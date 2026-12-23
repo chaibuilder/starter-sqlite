@@ -43,7 +43,7 @@ Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after ea
    - `yarn.lock` → `yarn`
    - `package-lock.json` → `npm`
    - `bun.lock` or `bun.lockb` → `bun`
-2. Read `package.json` to confirm the installed `chaipro` version (`0.5.4` in `starter-sqlite`).
+2. Read `package.json` to confirm the installed `chaipro` version (for example `0.5.4`).
 3. Read `src/chaibuilder.config.ts` to list current `features` (if any) and server `plugins`.
 4. Read `src/app/(builder)/admin/editor/editor.tsx` to list `chaiClientPlugins` and props on `<ChaiWebsiteBuilder />`.
 5. Read `src/app/(frontend)/layout.tsx` and `src/app/(frontend)/[[...slug]]/page.tsx` to check whether `ChaiAnimationProvider` and `chaipro/plugins/animation/render.css` are wired.
@@ -136,7 +136,7 @@ Use one import per plugin. Keep `src/chaibuilder.config.ts` and `src/app/(builde
 | Empty-page starter | None | N/A | `emptyPageStarterClientPlugin` from `chaipro/plugins/empty-page-starter/client` |
 | Realtime editing | None | N/A | `realtimeClientPlugin` from `chaipro/plugins/realtime/client` |
 
-Note on `starter-sqlite`: `src/chaibuilder.config.ts` currently imports `aiPlugin` from `chaipro/plugins/ai-pro/server`, and `src/app/(builder)/admin/editor/editor.tsx` imports `aiProClientPlugin` from `chaipro/plugins/ai-pro/client`. Both are deprecated aliases for `aiAdvancedPlugin` and `aiAdvancedClientPlugin`. Prefer the `ai-advanced` subpaths when adding or refactoring.
+Note on legacy aliases: `src/chaibuilder.config.ts` currently imports `aiPlugin` from `chaipro/plugins/ai-pro/server`, and `src/app/(builder)/admin/editor/editor.tsx` imports `aiProClientPlugin` from `chaipro/plugins/ai-pro/client`. Both are deprecated aliases for `aiAdvancedPlugin` and `aiAdvancedClientPlugin`. Prefer the `ai-advanced` subpaths when adding or refactoring.
 
 ### Rules for turning plugins off
 
@@ -145,9 +145,9 @@ Note on `starter-sqlite`: `src/chaibuilder.config.ts` currently imports `aiPlugi
 - Do not add a client counterpart for `mcpPlugin`, `payloadMediaPlugin`, `layoutPlugin`, `formSubmissionsPlugin`, `tenancyPlugin`, or `rolesPlugin` — they have none.
 - Do not remove `payloadMediaPlugin()` unless replacing it with `mediaPlugin({ storage })`. Exactly one media plugin must stay registered.
 
-### Animation render caveat (`starter-sqlite`)
+### Animation render caveat
 
-`starter-sqlite` registers `animationPlugin()` and `animationClientPlugin`, but `src/app/(frontend)/layout.tsx` does NOT currently wrap children in `ChaiAnimationProvider` or import `chaipro/plugins/animation/render.css`.
+Some ChaiBuilder projects register `animationPlugin()` and `animationClientPlugin`, but `src/app/(frontend)/layout.tsx` does NOT currently wrap children in `ChaiAnimationProvider` or import `chaipro/plugins/animation/render.css`.
 
 `render.css` hides `[data-animation]` elements until `ChaiAnimationProvider` animates them. Always use **both** or **neither**:
 

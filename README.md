@@ -93,6 +93,54 @@ settings screen is **Site configuration → Environment variables → Import fro
 
 Requires Node.js 20.9+ and pnpm 9+.
 
+> **Tip:** For Vercel or Cloudflare Workers, use the [`deploy-vercel`](./.agents/skills/chaibuilder/references/deploy-vercel.md) or [`deploy-cloudflare`](./.agents/skills/chaibuilder/references/deploy-cloudflare.md) guide. See [Using AI prompts and skills](#using-ai-prompts-and-skills).
+
+## Using AI prompts and skills
+
+This starter includes two top-level agent skills in [`.agents/skills/`](./.agents/skills) and an index in [`AGENTS.md`](./AGENTS.md):
+
+- [`chaibuilder`](./.agents/skills/chaibuilder/SKILL.md): Router skill for ChaiBuilder tasks, with detailed guides in `references/`.
+- [`payload`](./.agents/skills/payload/SKILL.md): Router skill for Payload CMS tasks, with detailed docs in `reference/`.
+
+Use an AI coding agent with these skills as the standard way to deploy, configure, extend, and upgrade this project.
+
+Each guide gives the agent exact file paths, safe defaults, migration checks, and verification steps.
+This workflow prevents missed configuration steps and avoids manual errors.
+
+### How to use prompts and skills
+
+1. Open this repository in your AI coding agent (Claude Code, Cursor, Codex, VS Code, or Antigravity).
+2. Send a short prompt that states your goal and target choices.
+3. Let the agent load `.agents/skills/chaibuilder/SKILL.md` and read only the matching guide in `.agents/skills/chaibuilder/references/`.
+4. Answer the confirmation questions from the agent before the agent changes files or deploys resources.
+5. Keep real secrets out of committed files and place credentials in `.env` or your host dashboard.
+
+If your AI tool does not load `.agents/skills/` automatically, include the skill and reference paths in your prompt:
+
+```text
+Follow .agents/skills/chaibuilder/SKILL.md and .agents/skills/chaibuilder/references/deploy-vercel.md to deploy this ChaiBuilder project to Vercel.
+```
+
+### Included skills and example prompts
+
+| Task | Guide | Example prompt |
+| --- | --- | --- |
+| Deploy to Vercel with Turso | [`deploy-vercel`](./.agents/skills/chaibuilder/references/deploy-vercel.md) | `Deploy this ChaiBuilder project to Vercel.` |
+| Deploy to Cloudflare Workers | [`deploy-cloudflare`](./.agents/skills/chaibuilder/references/deploy-cloudflare.md) | `Deploy this ChaiBuilder project to Cloudflare Workers.` |
+| Set up R2 or S3 media uploads | [`configure-storage-bucket`](./.agents/skills/chaibuilder/references/configure-storage-bucket.md) | `Configure Cloudflare R2 for media uploads.` |
+| Connect an AI client to `/api/mcp` | [`connect-mcp`](./.agents/skills/chaibuilder/references/connect-mcp.md) | `Connect Cursor to this site MCP server.` |
+| Create a custom ChaiBuilder block | [`create-custom-block`](./.agents/skills/chaibuilder/references/create-custom-block.md) | `Create a custom PricingTable block with heading and tiers.` |
+| Enable multilingual locales | [`add-multilingual`](./.agents/skills/chaibuilder/references/add-multilingual.md) | `Add French and Spanish localization to this site.` |
+| Toggle editor flags and plugins | [`toggle-builder-flags`](./.agents/skills/chaibuilder/references/toggle-builder-flags.md) | `Enable dark mode and disable design tokens in the editor.` |
+| Upgrade `chaipro` safely | [`upgrade-chaipro`](./.agents/skills/chaibuilder/references/upgrade-chaipro.md) | `Upgrade chaipro to the latest version and check migrations.` |
+| Build Payload CMS collections and hooks | [`payload`](./.agents/skills/payload/SKILL.md) | `Add a Testimonials collection in Payload CMS with public read access.` |
+
+### Project skills vs. MCP
+
+Use **project skills** (`.agents/skills/`) in an AI coding agent to change code, configuration, deployments, and packages.
+Use the **MCP endpoint** (`/api/mcp`) in an AI client to edit pages and CMS content on a running site.
+See [AI agents (MCP)](#ai-agents-mcp) for MCP setup details.
+
 ## Environment variables
 
 The CLI and `/setup` generate these for you, but you can also set them by hand. See
@@ -136,6 +184,8 @@ uploads must go to object storage. Cloudflare R2 and Amazon S3 both work:
 2. Create an API token for it with read and write access.
 3. Add `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (plus
    `S3_ENDPOINT` for R2) to your environment variables and redeploy.
+
+> **Tip:** To configure R2, S3, or Supabase Storage with an AI agent, use the [`configure-storage-bucket`](./.agents/skills/chaibuilder/references/configure-storage-bucket.md) guide.
 
 ## Database migrations
 
@@ -182,6 +232,8 @@ key with a 401 and the client fell back to OAuth, which this site does not offer
 that user, and that the user is a member of this site (`CHAIBUILDER_APP_KEY`). A site set up
 before the API-key migration also needs `pnpm payload migrate` run against its database. Each
 refused request is logged on the server with the reason, prefixed `[mcp] Refused`.
+
+> **Tip:** To configure an AI client and verify `/api/mcp` automatically, use the [`connect-mcp`](./.agents/skills/chaibuilder/references/connect-mcp.md) guide.
 
 ## Documentation
 

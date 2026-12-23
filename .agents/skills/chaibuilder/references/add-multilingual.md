@@ -13,12 +13,13 @@ You are enabling multilingual authoring and rendering in the user's ChaiBuilder 
 ## RULES
 
 1. Run the steps below in order, exactly as written.
-2. Between steps, print ONLY the checklist. Nothing else.
+2. Show live step progress as each step starts and finishes: use the host agent's native step-progress tool (for example `update_steps` or `TodoWrite`) when available, and print the compact checklist plus one short status sentence at phase boundaries or when pausing for user input.
 3. If a command fails, print the matching line from ERRORS and stop.
 4. Never print .env contents (it holds secrets). Never commit tokens, secrets, passwords, or emails. Use `<placeholders>`.
 5. Never import from the `chaipro/plugins/client` barrel in client code. Always use `chaipro/plugins/multilingual/client`.
 6. Never include `fallbackLang` inside the `languages` JSON array on `apps` or `apps_online`.
 7. Always write `ChaiBuilder` as one word.
+8. Never invent target locales. If locales are missing, stop at Step 2 and wait for the user's reply before editing files or SQLite.
 
 ## CHECKLIST
 
@@ -51,19 +52,24 @@ Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after ea
 6. Read `src/app/(setup)/lib/create-app-record.ts` to note the default `fallbackLang` inserted for new sites.
 7. Inspect `src/blocks/` configs (such as `src/blocks/form/config.ts`) for `i18nProps`.
 8. Check which Payload collections already mark fields `localized: true` (`Blog`, `BlogCategories`, and `SiteConfig` already do by default).
+9. Detect `<local-url>` (from `.env` or `package.json`, default `http://localhost:3000`) and `<admin-route>` (`PAYLOAD_ADMIN_ROUTE` in `.env`, default `/admin`) without printing secret values.
 
 ---
 
-## STEP 2 — Confirm locales
+## STEP 2 — Confirm locales (HARD STOP)
+
+Give a 2–3 line summary of what Step 1 found (current `localization` block, plugin wiring, default `fallbackLang`, `<local-url>`, `<admin-route>`).
 
 If the user already provided the default locale and target additional locales, skip asking and proceed.
 
-Otherwise, ask in ONE question call with `(Recommended)` defaults:
+Otherwise, ask in ONE structured prompt with `(Recommended)` defaults:
 
 - Default / fallback locale (`(Recommended) 'en'`).
 - Additional locale codes to enable (for example `['fr']` or `['fr', 'de']`).
 - Whether to keep Payload `localization.fallback: true` (`(Recommended) yes`).
 - Whether new sites created by `/setup` should also start with those locales (`(Recommended) no — update only the current site`).
+
+**HARD STOP: End your turn and wait for the user's reply before editing files or updating SQLite.**
 
 ---
 
@@ -146,7 +152,7 @@ SET fallbackLang = '<fallback-lang>', languages = '<additional-locales-json>'
 WHERE id = '<app-id>';
 ```
 
-After updating `apps`, **publish the theme in `/admin/editor`** so ChaiBuilder copies `fallbackLang` and `languages` to `apps_online`. Public routes read `apps_online`. (If you cannot open the editor immediately, run the same `UPDATE` against `apps_online` as well, then publish the theme on the next visit.)
+After updating `apps`, **publish the theme in `<admin-route>/editor` (default `/admin/editor`)** so ChaiBuilder copies `fallbackLang` and `languages` to `apps_online`. Public routes read `apps_online`. (If you cannot open the editor immediately, run the same `UPDATE` against `apps_online` as well, then publish the theme on the next visit.)
 
 If the user asked to give newly provisioned sites the same defaults, also update the `INSERT INTO apps` and `INSERT INTO apps_online` statements in `src/app/(setup)/lib/create-app-record.ts` to include `languages`.
 
@@ -177,7 +183,9 @@ Run checks using the detected package manager (commands shown for `pnpm`):
 2. `pnpm exec tsc --noEmit`
 3. `pnpm lint`
 4. `pnpm build`
-5. Open `/admin/editor` (or the custom `PAYLOAD_ADMIN_ROUTE` path) and confirm the language switcher appears in the top bar and SEO panel.
+5. Open `<local-url><admin-route>/editor` (default `http://localhost:3000/admin/editor`) and confirm:
+   - Pages Manager displays a tab per enabled language (such as `English` and `French`).
+   - Note: when a page has no translation yet, the top-bar language dropdown lists `English Default`, `Add language`, and `View languages` rather than listing the untranslated language directly.
 6. Publish the theme and confirm `apps_online.languages` matches `apps.languages`.
 7. Create and publish a translated page (for example `/fr`), request it over HTTP, and confirm status `200` and `<html lang="fr">` in the response HTML.
 
@@ -185,7 +193,7 @@ Run checks using the detected package manager (commands shown for `pnpm`):
 
 ## STEP 8 — Final output
 
-Print this summary table followed by the single bold completion line:
+Print this summary table followed by the single bold completion line (add a short `Warnings / Notes` section below if any check failed, skipped, or requires follow-up):
 
 | Item | Value | File | Status |
 | --- | --- | --- | --- |
@@ -194,7 +202,7 @@ Print this summary table followed by the single bold completion line:
 | Client plugin | `multilingualClientPlugin` | `src/app/(builder)/admin/editor/editor.tsx` | `<done/skipped>` |
 | Site DB languages | `fallbackLang: '<default>'`, `languages: [<extras>]` | `apps` + `apps_online` | `<done/skipped>` |
 | Custom blocks `i18nProps` | `<blocks checked>` | `src/blocks/` | `<done/skipped>` |
-| Theme published | refreshes `apps_online` | `/admin/editor` | `<done/pending>` |
+| Theme published | refreshes `apps_online` | `<admin-route>/editor` | `<done/pending>` |
 | Checks | `generate:types`, `tsc --noEmit`, `lint`, `build` | project root | `<pass/fail>` |
 
 Note: translate pages later in the editor or through MCP using [connect-mcp.md](./connect-mcp.md).

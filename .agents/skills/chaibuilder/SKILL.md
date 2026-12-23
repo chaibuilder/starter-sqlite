@@ -9,6 +9,26 @@ ChaiBuilder is a self-hosted visual website builder for Next.js and Payload CMS 
 
 Do not read all reference files upfront. Use this file for core patterns, entry points, and pitfalls. Read only the reference file in `references/` that matches the user task. A multi-step request can need more than one reference file.
 
+## Execution Contract
+
+Follow this contract for every workflow in `references/`:
+
+1. **Live Step Progress (Mandatory):**
+   - At the start of any reference workflow, register its ordered steps using the host agent's native step-progress tool when available (for example `update_steps` in Antigravity or `TodoWrite` in Claude Code).
+   - Mark each step `in_progress` when starting and `done` when finished, with one short sentence stating what finished and what runs next.
+   - If the host agent has no native checklist tool (and whenever pausing for user input), print the compact checklist (`✅` done · `⏳` running · `⬜` next) plus one short status sentence.
+   - Never run a multi-step workflow silently from start to finish without visible progress updates.
+2. **Uniform 4-Phase Flow & Hard STOP Input Gate:**
+   - **Phase 1 — Preflight (read-only):** Detect package manager (`<pm>`), repo layout, `PAYLOAD_ADMIN_ROUTE` (default `/admin`), configured local URL (`<local-url>` from `.env` or `package.json`, default `http://localhost:3000`), CLI auth, and `.env` key presence only (never print values). Do not edit files, write `.env`, or touch cloud resources during Preflight.
+   - **Phase 2 — Ask Inputs (`HARD STOP`):** Give a 2–3 line summary of what Preflight found. Ask every missing decision, env var, key, or credential in ONE structured prompt (use the host's structured question tool for multiple-choice choices when available, and plain text for free-form values). **End your turn and wait for the user's reply.** Never invent credentials, API keys, passwords, admin emails, database URLs/tokens, bucket names, or target cloud projects, and never overwrite existing `.env` keys without asking.
+   - **Phase 3 — Execute:** Run steps in order and update progress on every step. Ask for confirmation before any remote or destructive action (creating cloud resources, uploading to a live remote bucket, migrating a remote database, or deploying).
+   - **Phase 4 — Verify & Summary:** Run verification checks, report honest `pass / fail / skipped` statuses, print the final summary table, and add a short `Warnings / Notes` section below the table whenever checks fail, skip, or need follow-up.
+3. **Secret Collection Hygiene:**
+   - Whenever a workflow requires secrets (`configure-storage-bucket`, `connect-mcp`, `deploy-vercel`, `deploy-cloudflare`), present two safe options at the `HARD STOP`:
+     - **Option A (Recommended):** User enters values directly into `.env` (or exports `CHAI_MCP_KEY` in their shell) and replies `done`.
+     - **Option B:** User provides values for local `.env` write or a mode-`600` temp file without echoing them back.
+   - Never bypass the user by writing temporary credentials to the database or provisioning cloud resources unless the user explicitly selects auto-provisioning.
+
 ## Quick Reference
 
 | Task | Solution | Guide |

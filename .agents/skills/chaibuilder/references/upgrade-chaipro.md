@@ -15,7 +15,7 @@ You are upgrading `chaipro` in the user's ChaiBuilder project, at the user's req
 ## RULES
 
 1. Run the steps below in order, exactly as written.
-2. Between steps, print ONLY the checklist. Nothing else.
+2. Show live step progress as each step starts and finishes: use the host agent's native step-progress tool (for example `update_steps` or `TodoWrite`) when available, and print the compact checklist plus one short status sentence at phase boundaries or when pausing for user input.
 3. If a command fails, print the matching line from ERRORS and stop.
 4. Never print .env contents (it holds secrets).
 5. Never create or keep an empty Payload migration. Only add a migration in `src/migrations/` and `src/migrations/index.ts` when an actual SQLite schema diff exists.
@@ -23,6 +23,7 @@ You are upgrading `chaipro` in the user's ChaiBuilder project, at the user's req
 7. Detect the package manager from the lockfile (`pnpm-lock.yaml` -> `pnpm`, `yarn.lock` -> `yarn`, `package-lock.json` -> `npm`, `bun.lock`/`bun.lockb` -> `bun`). In this repo, use `pnpm`.
 8. Do NOT run `git commit` or `git push` unless the user explicitly asks.
 9. Always write `ChaiBuilder` as one word. Never include real secrets, tokens, emails, or passwords — use `<placeholders>`.
+10. Always stop at Step 2 and wait for the user's reply before editing `package.json`, `pnpm-workspace.yaml`, or running `pnpm install`.
 
 ## CHECKLIST
 
@@ -58,20 +59,25 @@ Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after ea
    npm view chaipro@<target> engines peerDependencies --json
    ```
    (If the user gave no version, `<target>` is the output of `npm view chaipro version`.)
+7. Detect `<local-url>` (from `.env` or `package.json`, default `http://localhost:3000`) and `<admin-route>` (`PAYLOAD_ADMIN_ROUTE` in `.env`, default `/admin`) without printing secret values.
 
-## STEP 2 — Ask decisions
+## STEP 2 — Ask decisions (HARD STOP)
 
-Ask all missing decisions in ONE question call with a `(Recommended)` default. Do not ask what you already read from the repo.
+Give a 2–3 line summary of what Step 1 found (current `chaipro`, target version, Node version vs `engines.node`, git tree status, `<local-url>`, `<admin-route>`).
+
+Ask all missing decisions in ONE structured prompt with a `(Recommended)` default. Do not ask what you already read from the repo.
 
 Confirm:
 
 1. **Target `chaipro` version:** `<latest-version>` `(Recommended)` or a specific version `<x.y.z>`.
 2. **If target equals current version:** Confirm whether to stop (Recommended) or re-verify the installed version.
 3. **Full verification scope:**
-   - Standard checks: `tsc`, `lint`, `build`, `test:int`, and live check of `/` and `<admin-route>/editor` `(Recommended)`
-   - Include `pnpm test:e2e` as well (starts or reuses `pnpm dev` on `http://localhost:3000`)
+   - Standard checks: `tsc`, `lint`, `build`, `test:int`, and live check of `<local-url>/` and `<local-url><admin-route>/editor` `(Recommended)`
+   - Include `pnpm test:e2e` as well (starts or reuses `pnpm dev` on `<local-url>`)
 
 If `git status --short` shows unrelated uncommitted edits, warn the user before editing files.
+
+**HARD STOP: End your turn and wait for the user's reply before editing `package.json`, `pnpm-workspace.yaml`, or running `pnpm install`.**
 
 ## STEP 3 — Bump package
 
@@ -102,14 +108,15 @@ Compare `node_modules/chaipro/package.json` (`engines` and `peerDependencies`) w
    - `@libsql/client`
 3. **Overrides block:** If a `payload` bump is required, update `payload` and every `@payloadcms/*` package in BOTH `package.json` and `pnpm-workspace.yaml` `overrides` (plus `@payloadcms/plugin-cloud-storage` in `overrides`), then re-run `pnpm install`.
 4. Do NOT silently bump unrelated packages outside peer requirements.
+5. If `pnpm install` prints peer dependency warnings, run `pnpm peers check` and report any actionable mismatches in Final output.
 
 ## STEP 5 — Check schema
 
 Detect whether the SQLite schema changed between the previous and target `chaipro` versions:
 
-1. Generate a candidate migration against the current schema snapshot (or inspect `chaipro` release notes / `dist/db/schema-sqlite.js` diff):
+1. Generate a candidate migration against the current schema snapshot (pass `--skip-empty` so empty `.ts`/`.json` files are not created):
    ```bash
-   pnpm payload migrate:create chaipro_<x_y_z>
+   pnpm payload migrate:create chaipro_<x_y_z> --skip-empty
    ```
    (Replace dots with underscores, for example `chaipro_0_5_4`.)
 2. Inspect the generated `src/migrations/*_chaipro_<x_y_z>.ts` file:
@@ -164,19 +171,18 @@ Run all verification gates in order:
    ```bash
    pnpm test:e2e
    ```
-6. Live smoke check on `/` and `<admin-route>/editor` (default: `/admin/editor`):
-   - Check `PAYLOAD_ADMIN_ROUTE` presence in `.env` without printing secrets.
+6. Live smoke check on `<local-url>/` and `<local-url><admin-route>/editor` (default: `http://localhost:3000/admin/editor`):
    - Start a temporary local server (`pnpm dev` or `pnpm start` after `pnpm build`) if one is not already running.
-   - Open `/` and `<admin-route>/editor` (using browser tool or Playwright) and confirm:
+   - Open `<local-url>/` and `<local-url><admin-route>/editor` (using browser tool or Playwright) and confirm:
      - Zero uncaught browser console errors.
-     - Zero failed network requests (HTTP 4xx/5xx, ignoring expected auth redirect to `/admin/login` when signed out).
+     - Zero failed network requests (HTTP 4xx/5xx, ignoring expected auth redirect to `<admin-route>/login` when signed out).
    - Stop any temporary server you started.
 
 If any command fails, stop and print the matching line from `## ERRORS` with the concise failing summary.
 
 ## STEP 8 — Final output
 
-Print this summary table followed by the single bold completion line:
+Print this summary table followed by the single bold completion line (add a short `Warnings / Notes` section below if any check failed, skipped, or requires follow-up):
 
 | Item | Result |
 | --- | --- |

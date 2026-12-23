@@ -15,12 +15,13 @@ You are deploying the user's ChaiBuilder project to Vercel, at the user's reques
 
 ## RULES
 1. Run the steps below in order, exactly as written.
-2. Between steps, print ONLY the checklist. Nothing else.
+2. Show live step progress as each step starts and finishes: use the host agent's native step-progress tool (for example `update_steps` or `TodoWrite`) when available, and print the compact checklist plus one short status sentence at phase boundaries or when pausing for user input.
 3. If a command fails, print the matching line from ERRORS and stop.
 4. Never print `.env` contents (it holds secrets).
 5. Never pass secret values (tokens, passwords, `PAYLOAD_SECRET`) as visible CLI arguments or print them to chat. Pass secrets through `chmod 600` temp files or stdin, and delete temp files immediately after use.
 6. Never overwrite an existing user row or database password. Stop if the email already exists.
 7. Run one production deploy only after migrations, seeding, and Vercel production environment variables are complete (except in the `/setup` browser fallback branch).
+8. Never invent keys, secrets, passwords, emails, or target resources. Always stop at Step 2 and wait for the user's reply before editing files, writing `.env`, or touching remote resources.
 
 ## CHECKLIST
 Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after each step:
@@ -52,28 +53,35 @@ Confirm these required files exist:
 - `src/app/(setup)/lib/db.ts`
 - `src/migrations/index.ts`
 
-Check CLI tools and build:
+Check CLI tools, `.vercelignore`, `PAYLOAD_ADMIN_ROUTE`, and build:
 ```bash
 which vercel && vercel whoami
 which turso || echo "TURSO_CLI_MISSING"
+test -f .vercelignore && cat .vercelignore || echo "VERCELIGNORE_MISSING"
+grep -q '^PAYLOAD_ADMIN_ROUTE=' .env 2>/dev/null && echo "CUSTOM_ADMIN_ROUTE_SET" || echo "ADMIN_ROUTE=/admin"
 <pm> build
 ```
 - If `vercel` is missing, print the "Vercel CLI missing" error and stop.
 - If `vercel whoami` fails, print the "Vercel not logged in" error and stop.
 - If `<pm> build` fails, print the "Build failed" error and stop.
 - Do not stop if `turso` is missing; record that `turso` is unavailable for Step 2.
+- Record `<admin-route>` from `PAYLOAD_ADMIN_ROUTE` (default `/admin`) without printing other `.env` values.
+- Confirm `.vercelignore` excludes `.env`, `.env.*`, `*.db`, `*.db-wal`, and `*.db-shm`. If missing or incomplete, record it so it is created or updated before any `vercel deploy`.
 
-## STEP 2 — Ask inputs
-Read the default project name from `package.json` (`name`) or the folder name. Ask every missing decision in ONE question call:
+## STEP 2 — Ask inputs (HARD STOP)
+Give a 2–3 line summary of what Step 1 found (CLI availability, `.vercelignore` status, `<admin-route>`, and build status).
+Read the default project name from `package.json` (`name`) or the folder name. Ask every missing decision in ONE structured prompt:
 - **Project name** (`<project-name>`): Vercel project name (default: folder name).
 - **Site name** (`<app-name>`): Display name stored in `apps.name` (default: `<project-name>`).
 - **Admin email** (`<admin-email>`): Login email for the first admin account.
-- **Admin password**: Ask the user for a password of at least 4 characters (never echo it back).
+- **Admin password**: Ask the user for a password of at least 4 characters (offer Option A: user enters it into a mode-`600` temp file and replies `done`, or Option B: user supplies it here without echoing it back).
 - **Custom domain** (optional): Production origin URL (default: `https://<project-name>.vercel.app`).
 - **Database option**:
   - `Turso CLI auto-create (Recommended)` — offer as default only when `turso` is installed and `turso auth whoami` succeeds.
-  - `Existing libSQL URL and token` — user supplies a `libsql://` URL and auth token.
+  - `Existing libSQL URL and token` — user supplies a `libsql://` URL and auth token (offer Option A: user places them in a mode-`600` temp file, or Option B: user provides them without echoing).
   - `Browser /setup fallback` — deploy once unconfigured and finish in the browser at `/setup`.
+
+**HARD STOP: End your turn and wait for the user's reply before running Step 3.** Never invent credentials, passwords, admin emails, database URLs, or target Vercel projects.
 
 If the user selects `Browser /setup fallback`, skip Steps 4 through 8.
 
@@ -106,11 +114,12 @@ Follow the selected branch:
      ```
   3. If the check fails, delete `$TMP_DIR`, print the "Database connection failed" error, and stop.
 - **Browser /setup fallback:**
-  1. Run `vercel link --yes --project <project-name>`.
-  2. Run `vercel deploy --prod --yes` with no database environment variables set (`src/proxy.ts` redirects all routes to `/setup`).
-  3. Delete `$TMP_DIR`.
-  4. Tell the user to open `<deployment-url>/setup`, finish the wizard, paste the generated variables in Vercel **Settings → Environment Variables**, and redeploy once.
-  5. Go directly to Step 9 (Final output) and note setup completed via `/setup`.
+  1. Ensure `.vercelignore` exists and excludes `.env`, `.env.*`, `*.db`, `*.db-wal`, and `*.db-shm` before deploying so local `.env` and SQLite files are never uploaded.
+  2. Run `vercel link --yes --project <project-name>`. Note: `vercel link` may append `.env*` to `.gitignore`, create `.env.local`, or print a non-fatal Git repo connection warning; run `git status --short` after linking and keep `.gitignore` clean and `.env.local` uncommitted.
+  3. Run `vercel deploy --prod --yes` with no database environment variables set (`src/proxy.ts` redirects all routes to `/setup`).
+  4. Delete `$TMP_DIR`.
+  5. Tell the user to open `<deployment-url>/setup`, finish the wizard, paste the generated variables in Vercel **Settings → Environment Variables**, and redeploy once.
+  6. Go directly to Step 9 (Final output) and note setup completed via `/setup`.
 
 ## STEP 4 — Run remote migrations
 Generate `PAYLOAD_SECRET` without printing it:
@@ -186,10 +195,14 @@ Delete `$TMP_DIR/admin-password` and `$TMP_DIR/seed.mts` immediately after the c
 - If seeding fails for any other reason, delete `$TMP_DIR`, print the "Seed failed" error, and stop.
 
 ## STEP 6 — Configure Vercel environment variables
+Ensure `.vercelignore` exists and excludes `.env`, `.env.*`, `*.db`, `*.db-wal`, and `*.db-shm` before deploying so local `.env` and SQLite files are never uploaded.
+
 Link the project to Vercel:
 ```bash
 vercel link --yes --project <project-name>
+git status --short
 ```
+Note: `vercel link` may append `.env*` to `.gitignore`, create `.env.local`, or print a non-fatal Git repo connection warning. Keep `.gitignore` clean and `.env.local` uncommitted.
 Write the canonical production origin URL (use the custom domain if the user provided one):
 ```bash
 printf '%s' 'https://<project-name>.vercel.app' > "$TMP_DIR/server-url"
@@ -221,34 +234,35 @@ Record the production deployment URL (`<deployment-url>`) printed by the CLI.
 - If Vercel assigns a production URL different from `NEXT_PUBLIC_SERVER_URL`, tell the user to update `NEXT_PUBLIC_SERVER_URL` in Vercel **Settings → Environment Variables** and redeploy once.
 
 ## STEP 8 — Verify
-Check HTTP responses and runtime logs:
+Check HTTP responses and runtime logs (using `<admin-route>`, default `/admin`):
 ```bash
 curl -sS -o /dev/null -w "/ -> %{http_code} %{redirect_url}\n" "<deployment-url>/"
-curl -sS -o /dev/null -w "/admin/login -> %{http_code}\n" "<deployment-url>/admin/login"
+curl -sS -o /dev/null -w "<admin-route>/login -> %{http_code}\n" "<deployment-url><admin-route>/login"
 vercel logs --deployment "<deployment-url>" --query 'level:error' --since 10m --non-interactive
 ```
 Confirm:
 - `/` returns HTTP `200` and `redirect_url` is empty (no redirect to `/setup`).
-- `/admin/login` returns HTTP `200`.
+- `<admin-route>/login` returns HTTP `200`.
 - `vercel logs` shows no startup, database, or migration errors.
 - `$TMP_DIR` no longer exists.
 
 If `/` redirects to `/setup`, print the "Redirects to setup" error and stop.
+If `/` or `/setup` returns HTTP `500` referencing a local `file:./*.db` path, print the "Local .env uploaded" error and stop.
 
 ## STEP 9 — Final output
-Print exactly this table and line:
+Print this summary table and completion line (add a short `Warnings / Notes` section below if any check failed, skipped, or requires follow-up):
 
 | Item | Value |
 |---|---|
 | Live URL | `<deployment-url>` |
-| Admin Login | `<deployment-url>/admin/login` |
-| Editor | `<deployment-url>/admin/editor` |
+| Admin Login | `<deployment-url><admin-route>/login` |
+| Editor | `<deployment-url><admin-route>/editor` |
 | Database | Remote libSQL (`DATABASE_URL` set as sensitive secret) |
 | Env vars set | `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `PAYLOAD_SECRET`, `CHAIBUILDER_APP_KEY`, `NEXT_PUBLIC_SERVER_URL` |
-| Verification | `/` HTTP 200 (no `/setup` redirect), `/admin/login` HTTP 200 |
+| Verification | `/` HTTP 200 (no `/setup` redirect), `<admin-route>/login` HTTP 200 |
 | Optional next guides | [configure-storage-bucket.md](./configure-storage-bucket.md) (if `BUCKET_NAME` is unset), [connect-mcp.md](./connect-mcp.md) (for `/api/mcp`) |
 
-**ChaiBuilder is deployed to Vercel and ready at `<deployment-url>/admin/login`.**
+**ChaiBuilder is deployed to Vercel and ready at `<deployment-url><admin-route>/login`.**
 
 ---
 
@@ -256,6 +270,7 @@ Print exactly this table and line:
 - Vercel CLI missing: `vercel CLI is not installed. Run "npm i -g vercel" and retry.`
 - Vercel not logged in: `vercel CLI is not signed in. Run "vercel login" and retry.`
 - Build failed: `<pm> build failed locally. Fix the build errors before deploying to Vercel.`
+- Local .env uploaded: `ERROR: Local .env was uploaded to Vercel (500 on / or /setup). Add .env, .env.*, and *.db to .vercelignore and redeploy.`
 - Database connection failed: `Could not connect to the libSQL database. Check DATABASE_URL and DATABASE_AUTH_TOKEN and retry.`
 - Migration failed: `Remote "payload migrate" failed. Check database credentials and ensure PAYLOAD_DB_PUSH is not true.`
 - User exists: `An account with <admin-email> already exists in this database. Use another email or finish via /setup.`

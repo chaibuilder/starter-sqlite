@@ -14,12 +14,13 @@ You are configuring S3-compatible object storage for Media uploads in the user's
 ## RULES
 
 1. Run the steps below in order, exactly as written.
-2. Between steps, print ONLY the checklist. Nothing else.
+2. Show live step progress as each step starts and finishes: use the host agent's native step-progress tool (for example `update_steps` or `TodoWrite`) when available, and print the compact checklist plus one short status sentence at phase boundaries or when pausing for user input.
 3. If a command fails, print the matching line from ERRORS and stop.
 4. Never print .env contents (it holds secrets). Report only key presence, boolean checks, and lengths.
 5. Never run a database migration for storage setup unless you changed `src/collections/Media.ts` or another collection schema.
 6. Detect the package manager from the repo lockfile (`pnpm-lock.yaml` -> `pnpm`, `yarn.lock` -> `yarn`, `package-lock.json` -> `npm`, `bun.lock`/`bun.lockb` -> `bun`). Use `<pm>` commands; in this repo the lockfile is `pnpm-lock.yaml`.
 7. Always write `ChaiBuilder` as one word. Never use real secrets, tokens, emails, or passwords in examples or files — use `<placeholders>`.
+8. Never invent keys, secrets, passwords, emails, or target resources. Always stop at Step 2 and wait for the user's reply before changing `.env`, syncing remote envs, or uploading test files.
 
 ## CHECKLIST
 
@@ -56,21 +57,31 @@ Inspect the repo without printing any secret values:
    - `S3_ENDPOINT`
    - `PAYLOAD_ADMIN_ROUTE` (so you know if the admin path is custom instead of `/admin`)
 4. Validate that `CHAIBUILDER_APP_KEY` matches canonical UUID format (`/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i`) using a boolean check only. Print `uuid_valid=true` or `uuid_valid=false`.
+5. Record `<admin-route>` (`PAYLOAD_ADMIN_ROUTE`, default `/admin`) and `<local-url>` (from `.env` or `package.json`, default `http://localhost:3000`).
+6. Record whether all required storage keys (`BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_REGION`, plus `S3_ENDPOINT` for non-AWS providers) and a valid UUID `CHAIBUILDER_APP_KEY` are already present in `.env`.
 
 If `.env` does not exist, note it for Step 3 (copy from `.env.example` or ask). Do not print `.env`.
 
-## STEP 2 — Ask decisions
+## STEP 2 — Ask decisions (HARD STOP)
 
-Ask all missing decisions in ONE question call with a `(Recommended)` default. Do not ask for anything already visible in the repo.
+Give a 2–3 line summary of Step 1 key-presence results (booleans only, never values), `<local-url>`, and `<admin-route>`.
 
-Ask the user to confirm:
+If all required keys are already present in `.env` with `uuid_valid=true`, ask the user first which action to take:
+- **Keep and verify existing configuration (Recommended)**
+- **Replace credentials / switch provider**
+- **Sync existing configuration to Vercel or Cloudflare**
+
+Otherwise (or if replacing credentials), ask all missing decisions in ONE structured prompt with a `(Recommended)` default. Do not ask for anything already visible in the repo:
 
 1. **Storage provider:**
    - Cloudflare R2 `(Recommended)` — `S3_REGION=auto`, `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`
    - Amazon S3 — `S3_REGION=<aws-region>`, leave `S3_ENDPOINT` empty
-   - Supabase Storage (S3) — `S3_REGION=<project-region>`, `S3_ENDPOINT=https://<project-ref>.supabase.co/storage/v1/s3`
+   - Supabase Storage (S3) — `S3_REGION=<project-region>`, `S3_ENDPOINT=https://<project-ref>.storage.supabase.co/storage/v1/s3` (Supabase Dashboard default; `https://<project-ref>.supabase.co/storage/v1/s3` also works)
    - Custom S3-compatible endpoint (MinIO, Backblaze B2, etc.) — `S3_REGION=<region-or-auto>`, `S3_ENDPOINT=<s3-endpoint-url>`
-2. **Credential entry:** Confirm that the user will enter real values into `.env` (or provide them for local `.env` write without echoing them back). Required keys: `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, plus `S3_ENDPOINT` when not using Amazon S3.
+2. **Credential entry:**
+   - **Option A (Recommended):** User enters real values directly into `.env` and replies `done`.
+   - **Option B:** User provides values for local `.env` write without echoing them back.
+   Required keys: `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, plus `S3_ENDPOINT` when not using Amazon S3.
 3. **Production env sync (optional):**
    - Local `.env` only `(Recommended)`
    - Also sync to Vercel (`vercel env add ...`)
@@ -80,6 +91,8 @@ Ask the user to confirm:
    - Add a custom hostname to `images.remotePatterns` in `next.config.ts` (ask for `<hostname>`)
 
 Note for the user: no database migration is needed because `src/collections/Media.ts` already defines `prefix`.
+
+**HARD STOP: End your turn and wait for the user's reply before changing `.env`, syncing remote envs, or uploading test files.** Never invent credentials or overwrite existing `.env` keys without explicit approval.
 
 ## STEP 3 — Configure env vars
 
@@ -92,7 +105,7 @@ Note for the user: no database migration is needed because `src/collections/Medi
 | --- | --- | --- |
 | Cloudflare R2 | `auto` | `https://<account-id>.r2.cloudflarestorage.com` |
 | Amazon S3 | `<aws-region>` (for example `us-east-1`) | Omit or leave empty |
-| Supabase Storage (S3) | `<project-region>` | `https://<project-ref>.supabase.co/storage/v1/s3` |
+| Supabase Storage (S3) | `<project-region>` | `https://<project-ref>.storage.supabase.co/storage/v1/s3` (`https://<project-ref>.supabase.co/storage/v1/s3` also works) |
 | Custom S3-compatible | `<region-or-auto>` | `<s3-endpoint-url>` |
 
    Always set:
@@ -157,7 +170,7 @@ If the user serves images directly from a public bucket URL or custom CDN domain
    ```
    (Use `<pm> build` for non-pnpm lockfiles. Typically `<pm> build` runs `scripts/generate-chaistyles.mjs` and then `next build`.)
 3. Start or restart the app server (use `pnpm dev` or the deployed URL) so new `.env` values load.
-4. Perform a test upload in `<admin-route>/collections/media` (default: `/admin/collections/media`):
+4. Ask the user for explicit confirmation before uploading a test image to a live remote bucket, then perform the test upload in `<local-url><admin-route>/collections/media` (default: `http://localhost:3000/admin/collections/media`):
    - Upload a small test image with an `alt` text (required field in `src/collections/Media.ts`).
    - Confirm the upload returns HTTP 200/201 with no server error.
    - Confirm the created media document has a non-empty `prefix` field.
@@ -169,7 +182,7 @@ If the user serves images directly from a public bucket URL or custom CDN domain
 
 ## STEP 6 — Final output
 
-Print this summary table (no secret values, no `.env` contents) followed by the single bold completion line:
+Print this summary table (no secret values, no `.env` contents) followed by the single bold completion line (add a short `Warnings / Notes` section below if any check failed, skipped, or requires follow-up):
 
 | Item | Result |
 | --- | --- |
@@ -182,7 +195,7 @@ Print this summary table (no secret values, no `.env` contents) followed by the 
 | `next.config.ts` change | `<none / added hostname>` |
 | Remote env sync | `<none / Vercel / Cloudflare>` |
 | Build (`<pm> build`) | `<pass / fail>` |
-| Test upload (`/admin/collections/media`) | `<pass / skipped>` |
+| Test upload (`<admin-route>/collections/media`) | `<pass / skipped>` |
 
 **ChaiBuilder object storage configuration is complete.**
 
@@ -196,5 +209,6 @@ Print this summary table (no secret values, no `.env` contents) followed by the 
 - Missing required bucket credentials: `ERROR: BUCKET_NAME, AWS_ACCESS_KEY_ID, and AWS_SECRET_ACCESS_KEY are all required — fill all three in .env and restart.`
 - Missing `S3_ENDPOINT` for non-AWS provider: `ERROR: S3_ENDPOINT is required for Cloudflare R2, Supabase Storage, and custom S3 providers — set S3_ENDPOINT in .env and restart.`
 - Auth or endpoint error during upload (401/403/NoSuchBucket/ENOTFOUND): `ERROR: Bucket upload failed — verify S3_ENDPOINT, S3_REGION, BUCKET_NAME, and read/write API token permissions, then retry.`
+- `500 InternalError` (`S3ServiceException [InternalError]`): `ERROR: Bucket upload returned 500 InternalError — verify S3_ENDPOINT (for Supabase try https://<project-ref>.storage.supabase.co/storage/v1/s3), S3_REGION, bucket name, and S3-compatible checksum settings.`
 - Build failure (`<pm> build`): `ERROR: Build failed — fix the reported error in next.config.ts or source files and re-run <pm> build.`
 - `.env` tracked by git: `ERROR: .env appears in git status — remove it from git tracking immediately without committing secrets.`

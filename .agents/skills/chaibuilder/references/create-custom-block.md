@@ -16,19 +16,20 @@ You are creating and registering a custom block in the user's ChaiBuilder projec
 
 ## RULES
 1. Run the steps below in order, exactly as written.
-2. Between steps, print ONLY the checklist. Nothing else.
+2. Show live step progress as each step starts and finishes: use the host agent's native step-progress tool (for example `update_steps` or `TodoWrite`) when available, and print the compact checklist plus one short status sentence at phase boundaries or when pausing for user input.
 3. If a command fails, print the matching line from ERRORS and stop.
 4. Never print .env contents (it holds secrets).
 5. Every visible text, image and link value is a prop with a `default`. Never hard-code content in JSX.
 6. Colors are theme tokens only: `bg-background`, `text-foreground`, `bg-primary`, `text-primary-foreground`, `bg-muted`, `text-muted-foreground`, `border-border`, `bg-accent`, with opacity (`text-foreground/70`). No hex, `rgb()`, `white` or `black`.
 7. No arbitrary Tailwind values (`text-[52px]`, `mt-[18px]`, `bg-[#fff]`). Use the default scale: spacing is px ÷ 4 (`18px` is `4.5`, `280px` is `70`), font size is the nearest step (`text-sm` 14 … `text-6xl` 60).
 8. Never invent a data source, an API, an env var or a tenant id. Ask the user.
+9. Never invent block requirements, keys, secrets, or env values. Always stop at Step 2 and wait for the user's reply before writing files.
 
 ## CHECKLIST
 Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after each step:
 ```
+⬜ Preflight (find project layout)
 ⬜ Ask inputs
-⬜ Find project layout
 ⬜ Write constants
 ⬜ Write config
 ⬜ Write component
@@ -39,24 +40,9 @@ Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after ea
 
 ---
 
-## STEP 1 — Ask inputs
-If the user gave a design, screenshot, HTML or description, fill in what you can from it first. Then ask only what is still missing, in ONE question call:
+## STEP 1 — Preflight (Find project layout)
+Detect the package manager (`<pm>`) from the lockfile (`pnpm-lock.yaml` → `pnpm`, `package-lock.json` → `npm`, `yarn.lock` → `yarn`, `bun.lock`/`bun.lockb` → `bun`).
 
-- Q1 header: `Block` — "What does the block show?" Options: `Section (hero, CTA, features, pricing, FAQ) (Recommended)`, `Small element (badge, counter, card)`, `Container that holds other blocks`
-- Q2 header: `Placement` — "Where do editors add it?" Options: `Blocks tab, top level only (Recommended)`, `Blocks tab, anywhere`, `Library tab with a preview image`
-- Q3 header: `Interactive` — "Does it need browser state (tabs, accordion, slider, video)?" Options: `No — server only (Recommended)`, `Yes — add a client part`
-- Q4 header: `Data` — "Where does its data come from?" Options: `Editor fields only (Recommended)`, `Server data (API or database)`
-
-If the answer to Q4 is `Server data`, ask in plain text, one line: `Which API or table, and which env var holds its URL or key?`
-
-Then set:
-- `<BlockType>`: PascalCase, unique, e.g. `PricingTable`.
-- `<block-name>`: kebab-case of the same name, e.g. `pricing-table`.
-- `<BLOCK>`: SCREAMING_SNAKE_CASE, e.g. `PRICING_TABLE`.
-
-Print your assumptions as one short list (fields, style elements, variants), then continue.
-
-## STEP 2 — Find project layout
 ```
 ls src/blocks/index.ts blocks/index.ts 2>/dev/null
 ```
@@ -68,11 +54,10 @@ Read `<blocksDir>/index.ts` and note:
 - `<pkg>`: the specifier before `/registry` in its `registerChaiBlock` import (`chaipro`, `chaicore` or `~`).
 - `<registerFn>`: the exported function that calls `registerChaiBlock` (e.g. `registerCustomBlocks`), or none when registrations run at the top level.
 
-Check the type is free. This must print nothing:
+Check existing block `group` values so new blocks follow repo conventions:
 ```
-grep -rn "type: ['\"]<BlockType>['\"]" <blocksDir>
+grep -rn "group:" <blocksDir> 2>/dev/null || true
 ```
-If it prints a line, print the "Type exists" error and stop.
 
 Check the editor and the live site both load the blocks module. `<needle>` is `<registerFn>()` when `<registerFn>` exists, else `@/blocks`:
 ```
@@ -85,6 +70,35 @@ Check for an icon package:
 grep -oE '"(lucide-react|@radix-ui/react-icons)"' package.json
 ```
 Note `<iconPkg>` (the first match), or none.
+
+Detect `<local-url>` (from `.env` or `package.json`, default `http://localhost:3000`) and `<admin-route>` (`PAYLOAD_ADMIN_ROUTE` in `.env`, default `/admin`) without printing secret values.
+
+## STEP 2 — Ask inputs (HARD STOP)
+Give a 2–3 line summary of what Step 1 found (`<blocksDir>`, `<pkg>`, `<registerFn>`, `<iconPkg>`, existing `group` names, `<local-url>`, `<admin-route>`).
+
+If the user gave a design, screenshot, HTML or description, fill in what you can from it first. Then ask only what is still missing, in ONE structured prompt:
+
+- Q1 header: `Block` — "What does the block show?" Options: `Section (hero, CTA, features, pricing, FAQ) (Recommended)`, `Small element (badge, counter, card)`, `Container that holds other blocks`
+- Q2 header: `Placement` — "Where do editors add it?" Options: `Blocks tab, top level only (Recommended)`, `Blocks tab, anywhere`, `Library tab with a preview image`
+- Q3 header: `Interactive` — "Does it need browser state (tabs, accordion, slider, video)?" Options: `No — server only (Recommended)`, `Yes — add a client part`
+- Q4 header: `Data` — "Where does its data come from?" Options: `Editor fields only (Recommended)`, `Server data (API or database)`
+
+If the answer to Q4 is `Server data`, ask in plain text, one line: `Which API or table, and which env var holds its URL or key?`
+
+**HARD STOP: End your turn and wait for the user's reply before writing any files.**
+
+After the user replies, set:
+- `<BlockType>`: PascalCase, unique, e.g. `PricingTable`.
+- `<block-name>`: kebab-case of the same name, e.g. `pricing-table`.
+- `<BLOCK>`: SCREAMING_SNAKE_CASE, e.g. `PRICING_TABLE`.
+
+Check the type is free. This must print nothing:
+```
+grep -rn "type: ['\"]<BlockType>['\"]" <blocksDir>
+```
+If it prints a line, print the "Type exists" error and stop.
+
+Print your assumptions as one short list (fields, style elements, variants), then continue.
 
 ## STEP 3 — Write constants
 Create `<blocksDir>/<block-name>/constants.ts`. Every `default` and every class string lives here.
@@ -349,21 +363,21 @@ grep -nE '[a-z0-9:-]+-\[[^]" ]+\]' <blocksDir>/<block-name>/*.ts <blocksDir>/<bl
 ```
 The grep must print nothing. If it prints a line, replace the arbitrary class with a scale value (RULE 7) and run it again. Use the project's package manager (`npm run`, `yarn`, `bun run`) when there is no `pnpm-lock.yaml` (and skip `generate:chaistyles` if `package.json` does not define it).
 
-With the dev server running, open `http://localhost:3000/admin/editor`, open any page and check:
+With the dev server running, open `<local-url><admin-route>/editor` (default `http://localhost:3000/admin/editor`), open any page and check:
 - The block shows under its group in the Blocks tab (or the Library tab).
 - Adding it renders the default content. Each settings group edits the right element.
 - Each variant switches cleanly in the "Variant" dropdown.
 - After publish, the page renders the block on the live URL.
 
 ## STEP 9 — Final output
-Print exactly this and nothing else:
+Print this summary table and completion line (add a short `Warnings / Notes` section below if any check failed, skipped, or requires follow-up):
 
 | Block | Details |
 |---|---|
 | Type | `<BlockType>` |
 | Files | `<blocksDir>/<block-name>/` |
 | Registered in | `<blocksDir>/index.ts` |
-| Editor | http://localhost:3000/admin/editor |
+| Editor | `<local-url><admin-route>/editor` |
 
 **Block created. Open the editor and add "<Block Label>" from the <group> group.**
 

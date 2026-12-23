@@ -15,18 +15,19 @@ You are adapting and deploying the user's ChaiBuilder project to Cloudflare Work
 - Workers cannot load native addons (`sharp` or `konva`'s Node `canvas` entry). Server builds swap `sharp` to `src/vinext/sharp-stub.ts` (`export default undefined`), so uploads made on Workers have no resized variants.
 - `workerd` forbids `crypto.getRandomValues` (and `nanoid`) in global scope. `src/app/(frontend)/[[...slug]]/page.tsx` currently calls `registerProjectFonts()`, `loadWebBlocks()`, and `registerCustomBlocks()` at module top level; move them into a lazy per-isolate helper awaited inside request handlers.
 - PBKDF2 gap: Projects on Payload `3.88.0`, which hashes passwords with `25000` PBKDF2-SHA256 iterations (under `workerd`'s `100000` cap). If you upgrade to Payload `3.90.0+` (`600000` iterations, prefix `pbkdf2-sha256-v1:`), add `src/vinext/crypto.workers.ts` with `@noble/hashes` and the `pbkdf2CryptoOnServer()` Vite transform, and use the Workers Paid plan (about 0.6 s CPU per login).
-- Page-style dedup gap: `src/vinext/platform-setup.workers.ts` uses `setChaiGlobalCssSource` to read `public/chaistyles.css` from the `ASSETS` binding instead of disk. In the `chaipro` version installed in this starter (including `0.5.4` and `0.6.1`), `setChaiGlobalCssSource` is not exported yet (it exists only in the vendored `payload-cms` `src/pro` build). Without it, Workers page renders fall back to unfiltered inline CSS until `chaipro` exports it.
+- Page-style dedup gap: `src/vinext/platform-setup.workers.ts` uses `setChaiGlobalCssSource` to read `public/chaistyles.css` from the `ASSETS` binding instead of disk. `chaipro@0.5.4` does not export `setChaiGlobalCssSource`, whereas `chaipro@0.6.1+` exports `setChaiGlobalCssSource` from `chaipro/nextjs/server`. Inspect `node_modules/chaipro/dist/nextjs/server.d.ts` in Step 1 to confirm for the installed version. Without it, Workers page renders fall back to unfiltered inline CSS.
 - Cloudflare caps uploaded Worker sourcemaps at 60 MiB. Set `sourcemap: false` on the `rsc` and `ssr` Vite environments.
 - Every custom domain attached in the dashboard must also appear in `cloudflare.config.ts` under `domains`, or the next `cf deploy` detaches it.
 
 ## RULES
 1. Run the steps below in order, exactly as written.
-2. Between steps, print ONLY the checklist. Nothing else.
+2. Show live step progress as each step starts and finishes: use the host agent's native step-progress tool (for example `update_steps` or `TodoWrite`) when available, and print the compact checklist plus one short status sentence at phase boundaries or when pausing for user input.
 3. If a command fails, print the matching line from ERRORS and stop.
 4. Never print `.env` contents (it holds secrets).
 5. Never commit secret files, `.dev.vars`, or temporary secret JSON files. Pass secrets through `chmod 600` temp files and delete them on exit.
 6. Never use `file:` SQLite URLs on Workers. Always declare and upload remote `DATABASE_URL` and `DATABASE_AUTH_TOKEN`.
 7. Confirm `R2ClientUploadHandler` appears in `src/app/(payload)/admin/importMap.js` whenever R2 storage is enabled.
+8. Never invent keys, secrets, passwords, emails, or target resources. Always stop at Step 2 and wait for the user's reply before editing files, writing `.env`, or touching remote resources.
 
 ## CHECKLIST
 Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after each step:
@@ -58,14 +59,18 @@ Read `package.json` and confirm:
 - `scripts/generate-chaistyles.mjs`, `src/payload.config.ts`, `src/chaibuilder.config.ts`, and `src/app/(frontend)/[[...slug]]/page.tsx` exist.
 - Check whether `cloudflare.config.ts`, `vite.config.ts`, or `src/vinext/` already exist so you do not overwrite custom edits.
 
-Check CLI availability:
+Check CLI availability, `PAYLOAD_ADMIN_ROUTE`, and `setChaiGlobalCssSource` export:
 ```bash
+which cf || echo "CF_MISSING"
 which turso || echo "TURSO_CLI_MISSING"
+grep -q '^PAYLOAD_ADMIN_ROUTE=' .env 2>/dev/null && echo "CUSTOM_ADMIN_ROUTE_SET" || echo "ADMIN_ROUTE=/admin"
+grep -q "setChaiGlobalCssSource" node_modules/chaipro/dist/nextjs/server.d.ts 2>/dev/null && echo "GLOBAL_CSS_SOURCE_EXPORTED=true" || echo "GLOBAL_CSS_SOURCE_EXPORTED=false"
 ```
-If `payload` is `3.90.0` or newer, record that `src/vinext/crypto.workers.ts` and `@noble/hashes` are required in Steps 3 and 4.
+Record `<admin-route>` (default `/admin`) without printing other `.env` values. If `payload` is `3.90.0` or newer, record that `src/vinext/crypto.workers.ts` and `@noble/hashes` are required in Steps 3 and 4.
 
-## STEP 2 — Ask inputs
-Ask every missing decision in ONE question call:
+## STEP 2 — Ask inputs (HARD STOP)
+Give a 2–3 line summary of what Step 1 found (installed `chaipro` / `payload` versions, `cf` / `turso` availability, `setChaiGlobalCssSource` export status, `<admin-route>`, and whether Workers files already exist).
+Ask every missing decision in ONE structured prompt:
 - **Worker name** (`<worker-name>`): Cloudflare Worker name (default: `package.json` `name`).
 - **Custom domain** (optional): Production domain to declare in `domains` (default: none, use `*.workers.dev`).
 - **Production URL** (`<server-url>`): `https://<domain>` or `https://<worker-name>.<account-subdomain>.workers.dev`.
@@ -74,8 +79,10 @@ Ask every missing decision in ONE question call:
   - `S3-compatible credentials` — keeps `@payloadcms/storage-s3` with Worker secrets.
 - **Database option**:
   - `Turso CLI auto-create (Recommended)` (only when `turso` is installed and `turso auth whoami` succeeds).
-  - `Existing libSQL URL and token`.
-- **Site name** (`<app-name>`), **admin email** (`<admin-email>`), and **admin password** (for initial seeding if the database is empty).
+  - `Existing libSQL URL and token` (offer Option A: user writes values into a mode-`600` temp file and replies `done`, or Option B: user provides them without echoing).
+- **Site name** (`<app-name>`), **admin email** (`<admin-email>`), and **admin password** (for initial seeding if the database is empty; offer safe secret entry as above).
+
+**HARD STOP: End your turn and wait for the user's reply before running Step 3.** Never invent credentials, passwords, emails, database URLs, or target Cloudflare resources.
 
 ## STEP 3 — Install Workers dependencies
 Install the Workers build and deploy packages:
@@ -274,33 +281,33 @@ npx cf workers secrets bulk --worker <worker-name> --secrets @secrets.json
 For Workers Builds CI, set build command `<pm> build:vinext`, deploy command `npx cf deploy --prebuilt` (keeps existing secrets), disable preview builds, and set build variable `PNPM_VERSION` when using `pnpm` 10 or newer.
 
 ## STEP 10 — Verify
-Check the deployed Worker URL (`<server-url>` or `https://<worker-name>.<subdomain>.workers.dev`):
+Check the deployed Worker URL (`<server-url>` or `https://<worker-name>.<subdomain>.workers.dev`) using `<admin-route>` (default `/admin`):
 ```bash
 curl -sS -o /dev/null -w "/ -> %{http_code} %{redirect_url}\n" "<server-url>/"
-curl -sS -o /dev/null -w "/admin/login -> %{http_code}\n" "<server-url>/admin/login"
+curl -sS -o /dev/null -w "<admin-route>/login -> %{http_code}\n" "<server-url><admin-route>/login"
 ```
 Confirm:
 - `/` returns HTTP `200` with no redirect to `/setup`.
-- `/admin/login` returns HTTP `200` and does not render blank.
+- `<admin-route>/login` returns HTTP `200` and does not render blank.
 - Login succeeds with the seeded admin account.
 - Build failures in Workers Builds appear in `npx cf builds logs get <build-uuid>`.
 - Runtime logs and traces appear under **Worker → Observability** in the Cloudflare dashboard.
 - `$TMP_DIR` no longer exists.
 
 ## STEP 11 — Final output
-Print exactly this table and line:
+Print this summary table and completion line (add a short `Warnings / Notes` section below if any check failed, skipped, or requires follow-up):
 
 | Item | Value |
 |---|---|
 | Worker | `<worker-name>` |
 | Live URL | `<server-url>` |
-| Admin Login | `<server-url>/admin/login` |
+| Admin Login | `<server-url><admin-route>/login` |
 | Database | Remote libSQL (`DATABASE_URL` + `DATABASE_AUTH_TOKEN` secrets) |
 | Media storage | `R2 binding (MEDIA_BUCKET)` or `S3 secrets` |
 | ISR / data cache | Workers KV (`VINEXT_KV_CACHE`) |
-| Known gaps | No `sharp` resizing; `setChaiGlobalCssSource` not exported by installed `chaipro` yet; Payload `3.90+` requires `crypto.workers.ts` shim |
+| Known gaps | No `sharp` resizing; `setChaiGlobalCssSource`: `<exported / not exported in installed chaipro>`; Payload `3.90+` requires `crypto.workers.ts` shim |
 
-**ChaiBuilder is deployed to Cloudflare Workers and ready at `<server-url>/admin/login`.**
+**ChaiBuilder is deployed to Cloudflare Workers and ready at `<server-url><admin-route>/login`.**
 
 ---
 

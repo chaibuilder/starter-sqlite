@@ -13,12 +13,13 @@ You are toggling ChaiBuilder editor flags, feature plugins, or experimental brow
 ## RULES
 
 1. Run the steps below in order, exactly as written.
-2. Between steps, print ONLY the checklist. Nothing else.
+2. Show live step progress as each step starts and finishes: use the host agent's native step-progress tool (for example `update_steps` or `TodoWrite`) when available, and print the compact checklist plus one short status sentence at phase boundaries or when pausing for user input.
 3. If a command fails, print the matching line from ERRORS and stop.
 4. Never print .env contents (it holds secrets). Never commit tokens, secrets, passwords, or emails. Use `<placeholders>`.
 5. Always keep server plugins in `src/chaibuilder.config.ts` and client plugins in `src/app/(builder)/admin/editor/editor.tsx` in sync.
 6. Never import from the `chaipro/plugins/client` barrel in client code. Always use one subpath import per plugin.
 7. Always write `ChaiBuilder` as one word.
+8. Never invent flag or plugin choices. If any decision is missing, stop at Step 2 and wait for the user's reply before editing files.
 
 ## CHECKLIST
 
@@ -47,19 +48,23 @@ Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after ea
 3. Read `src/chaibuilder.config.ts` to list current `features` (if any) and server `plugins`.
 4. Read `src/app/(builder)/admin/editor/editor.tsx` to list `chaiClientPlugins` and props on `<ChaiWebsiteBuilder />`.
 5. Read `src/app/(frontend)/layout.tsx` and `src/app/(frontend)/[[...slug]]/page.tsx` to check whether `ChaiAnimationProvider` and `chaipro/plugins/animation/render.css` are wired.
-6. Check `src/utilities/adminRoute.ts` to note whether a custom admin route applies.
+6. Check `src/utilities/adminRoute.ts` and `.env` key presence (never print values) to note `<admin-route>` (`PAYLOAD_ADMIN_ROUTE`, default `/admin`) and `<local-url>` (from `.env` or `package.json`, default `http://localhost:3000`).
 
 ---
 
-## STEP 2 — Confirm requested changes
+## STEP 2 — Confirm requested changes (HARD STOP)
+
+Give a 2–3 line summary of what Step 1 found (installed `chaipro` version, current `features`, plugin arrays, animation wiring, `<local-url>`, `<admin-route>`).
 
 If the user already specified exact flags or plugins and their target states, skip asking and proceed.
 
-If any decision is missing, ask in ONE question call with a `(Recommended)` default. Never ask for information you can read from the repo. Confirm only:
+If any decision is missing, ask in ONE structured prompt with a `(Recommended)` default. Never ask for information you can read from the repo. Confirm only:
 
 - Which flags, plugins, or custom experimental flags to change.
 - Desired mode for plugins: `(Recommended) Disable with { enabled: false } to keep data and registration`, or remove from both arrays.
 - For `animationPlugin`: `(Recommended) Wire ChaiAnimationProvider and render.css in src/app/(frontend)/layout.tsx`, or turn the plugin off on both sides.
+
+**HARD STOP: End your turn and wait for the user's reply before editing any files.**
 
 ---
 
@@ -71,7 +76,7 @@ Use this table for all 18 keys in `ChaiWebsiteBuilderProps['flags']`, plus the 2
 | --- | --- | --- | --- |
 | `librarySite` | `false` | Derived | True when any loaded library has `isSiteLibrary: true`. Do not set manually. |
 | `copyPaste` | `true` | `features` | Enables block and class copy/paste actions. |
-| `darkMode` | `false` | `features` | Shows the dark mode toggle in the canvas top bar and theme panel. |
+| `darkMode` | `false` | `features` | Shows the dark mode toggle in the Theme panel. |
 | `dataBinding` | `true` | `features` | Enables data-binding widgets, filters, RTE bindings, and top-bar switcher. |
 | `importHtml` | `true` | `features` | Shows Import HTML in the Add Blocks panel. |
 | `importTheme` | `true` | `features` | Shows Import Theme in the Theme panel. |
@@ -188,7 +193,7 @@ registerChaiFeatureFlag('<flag-key>', {
 ```
 
 2. Read or toggle the flag inside editor components with `useChaiFeatureFlag('<flag-key>')`, `useChaiFeatureFlagToggle('<flag-key>')`, or `<IfChaiFeatureFlag flagKey="<flag-key>">`.
-3. Tell the user how to toggle registered flags in the browser: press `Ctrl+Shift+1` (`Cmd+Shift+1` on macOS) inside `/admin/editor`.
+3. Tell the user how to toggle registered flags in the browser: press `Ctrl+Shift+1` (`Cmd+Shift+1` / `Meta+Shift+1` on macOS, even though the panel label prints `(Ctrl+Shift+1 to toggle)`) inside `<admin-route>/editor` (default `/admin/editor`).
 
 > **Warning:** `registerChaiFeatureFlag('<flag-key>', { value: true })` does NOT enable the flag by default. `useChaiFeatureFlag` only checks whether `<flag-key>` is listed in browser `localStorage` under `chai-feature-flags`. The `value` field is stored and never read. Do not use experimental flags for permissions, security, or production rollouts.
 
@@ -201,14 +206,14 @@ Run checks using the detected package manager (commands shown for `pnpm`):
 1. `pnpm exec tsc --noEmit`
 2. `pnpm lint`
 3. `pnpm build`
-4. Open `/admin/editor` (or the custom `PAYLOAD_ADMIN_ROUTE` path) and confirm the expected panel, button, toggle, or `Ctrl+Shift+1` widget reflects every change.
+4. Open `<local-url><admin-route>/editor` (default `http://localhost:3000/admin/editor`) and confirm the expected panel, button, toggle, or `Ctrl+Shift+1` widget reflects every change.
 5. If animation was changed, open a public page and confirm animated blocks with `data-animation` render visibly.
 
 ---
 
 ## STEP 7 — Final output
 
-Print this summary table followed by the single bold completion line:
+Print this summary table followed by the single bold completion line (add a short `Warnings / Notes` section below if any check failed, skipped, or requires follow-up):
 
 | Item | Change | File | Status |
 | --- | --- | --- | --- |

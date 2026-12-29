@@ -18,9 +18,9 @@ export const dynamic = 'force-dynamic'
 
 const VALID_SCOPES = new Set<string>(MCP_OAUTH_SCOPES)
 
-function redirect302(location: string): Response {
+function redirect303(location: string): Response {
   return new Response(null, {
-    status: 302,
+    status: 303,
     headers: {
       Location: location,
       'Cache-Control': 'no-store',
@@ -32,9 +32,14 @@ function redirect302(location: string): Response {
 /**
  * Processes the OAuth consent form submitted from `/oauth/authorize`.
  *
- * Uses a standard HTML form POST + 302 redirect so browsers follow callbacks to
- * `https://`, `http://127.0.0.1:<port>`, and native custom schemes (`cursor://`,
- * `vscode://`, `claude://`) without XHR/CORS interference.
+ * Uses a standard HTML form POST + `303 See Other` redirect (explicitly switching
+ * POST -> GET) so browsers follow callbacks to `https://`, `http://127.0.0.1:<port>`,
+ * and native custom schemes (`cursor://`, `vscode://`, `claude://`) without XHR/CORS
+ * interference.
+ *
+ * Note: Never set `Content-Security-Policy: form-action 'self'` on `/oauth/authorize` —
+ * Chromium enforces `form-action` across POST redirect chains and silently blocks
+ * cross-origin OAuth callbacks.
  */
 export async function POST(request: Request) {
   // Defense-in-depth CSRF check alongside the HMAC-signed consent token.
@@ -80,7 +85,7 @@ export async function POST(request: Request) {
   }
 
   if (decision !== 'allow') {
-    return redirect302(
+    return redirect303(
       buildRedirectUrl(consent.redirectUri, {
         error: 'access_denied',
         error_description: 'The user denied the authorization request.',
@@ -91,7 +96,7 @@ export async function POST(request: Request) {
 
   const access = await resolveChaiAppUserAccess({ appId, userId: String(user.id) })
   if (!access) {
-    return redirect302(
+    return redirect303(
       buildRedirectUrl(consent.redirectUri, {
         error: 'access_denied',
         error_description: 'Your account is not an active member of this site.',
@@ -111,7 +116,7 @@ export async function POST(request: Request) {
 
   const grantedScopes = [...new Set(submittedScopes)]
   if (grantedScopes.length === 0) {
-    return redirect302(
+    return redirect303(
       buildRedirectUrl(consent.redirectUri, {
         error: 'access_denied',
         error_description: 'No permissions were granted.',
@@ -130,7 +135,7 @@ export async function POST(request: Request) {
     resource: consent.resource,
   })
 
-  return redirect302(
+  return redirect303(
     buildRedirectUrl(consent.redirectUri, {
       code,
       state: consent.state,

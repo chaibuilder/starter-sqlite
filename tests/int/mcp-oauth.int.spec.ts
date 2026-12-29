@@ -266,7 +266,7 @@ describe('MCP OAuth 2.1 flow', () => {
         codeChallenge: pkce.challenge,
         state: 'state-xyz',
       })
-      expect(authRes.status).toBe(302)
+      expect(authRes.status).toBe(303)
       const callbackUrl = new URL(authRes.headers.get('location')!)
       expect(callbackUrl.origin + callbackUrl.pathname).toBe(runtimeRedirect)
       expect(callbackUrl.searchParams.get('state')).toBe('state-xyz')
@@ -500,7 +500,7 @@ describe('MCP OAuth 2.1 flow', () => {
         state: 'deny-state',
         decision: 'deny',
       })
-      expect(denyRes.status).toBe(302)
+      expect(denyRes.status).toBe(303)
       const denyUrl = new URL(denyRes.headers.get('location')!)
       expect(denyUrl.searchParams.get('error')).toBe('access_denied')
       expect(denyUrl.searchParams.get('state')).toBe('deny-state')

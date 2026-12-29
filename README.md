@@ -165,23 +165,31 @@ pnpm payload migrate:create    # create one after changing a collection
 ## AI agents (MCP)
 
 This site exposes a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at
-`/api/mcp`, so an MCP-capable client (Claude, Cursor, VS Code, …) can edit your content with
-plain-language commands. Point the client at `<your-site>/api/mcp` and authenticate with a
-per-user API key: open your user in the admin panel, tick **Enable API Key**, and use the
-generated key as the client's bearer token.
+`/api/mcp` with built-in **OAuth 2.1** (RFC 9728 Protected Resource Metadata, RFC 8414
+Authorization Server Metadata, RFC 7591 Dynamic Client Registration, PKCE S256, refresh token
+rotation, and RFC 7009 revocation).
 
-An agent acts with exactly the permissions of the key it uses — an unauthenticated request is
-refused rather than falling back to a browser session, edits land as drafts until published, and
-every change is versioned and reversible. See
+**Connecting an MCP client (Claude, Cursor, VS Code, …):**
+
+1. Add `<your-site>/api/mcp` as a remote MCP server in your client — no API keys or external
+   OAuth app configuration required.
+2. When the client connects, it automatically discovers OAuth metadata, registers itself, and
+   opens `/oauth/authorize` in your browser.
+3. Sign in with your site account and approve the requested permissions (`mcp:read`, `mcp:write`,
+   `mcp:publish`).
+
+For headless scripts or clients that do not support OAuth, per-user API keys also remain
+supported: open your user in the admin panel, tick **Enable API Key**, and pass the generated
+key as a `Bearer` token.
+
+An agent acts with at most the permissions of the authenticated user's site role (`app_users`)
+clamped to the granted OAuth scopes — an unauthenticated request is refused with a `401` rather
+than falling back to a browser session, edits land as drafts until published, and every change
+is versioned and reversible. A site created before this migration needs `pnpm payload migrate`
+run against its database. Each refused request is logged on the server with the reason,
+prefixed `[mcp] Refused`. See
 [chaibuilder.com/docs/ai/mcp-setup](https://www.chaibuilder.com/docs/ai/mcp-setup) for the full
-guide and ready-to-copy client configuration.
-
-If the client reports `Dynamic Client Registration rejected (HTTP 404)`, the endpoint refused the
-key with a 401 and the client fell back to OAuth, which this site does not offer. Check that the
-`Authorization` header reaches the server as `Bearer <key>`, that **Enable API Key** is saved on
-that user, and that the user is a member of this site (`CHAIBUILDER_APP_KEY`). A site set up
-before the API-key migration also needs `pnpm payload migrate` run against its database. Each
-refused request is logged on the server with the reason, prefixed `[mcp] Refused`.
+guide.
 
 ## Documentation
 

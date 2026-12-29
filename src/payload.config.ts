@@ -16,6 +16,7 @@ import { Users } from './collections/Users'
 
 import { getAdminRoute } from '@/utilities/adminRoute'
 import { getMediaStoragePrefix } from '@/utilities/getAppStoragePrefix'
+import { mcpOAuthSchemaHookSqlite } from '@/lib/mcp-oauth/schema'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -137,7 +138,7 @@ export function buildPayloadConfig(overrides: PayloadConfigOverrides = {}) {
         authToken: databaseAuthToken,
       },
       push: process.env.PAYLOAD_DB_PUSH === 'true',
-      beforeSchemaInit: [chaiBuilderSchemaHookSqlite],
+      beforeSchemaInit: [chaiBuilderSchemaHookSqlite, mcpOAuthSchemaHookSqlite],
       idType: 'uuid',
       transactionOptions: {},
       migrationDir: path.resolve(dirname, 'migrations'),

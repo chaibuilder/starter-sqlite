@@ -11,7 +11,7 @@ import { getServerSideURL } from '@/utilities/getURL'
  * page names the site's own environment variables.
  */
 export function getRobotsDisallowPaths(): readonly string[] {
-  return [`${adminUrl()}/`, '/api/', '/next/', '/setup']
+  return [`${adminUrl()}/`, '/api/', '/next/', '/oauth/', '/setup']
 }
 
 /** @deprecated Use getRobotsDisallowPaths() for dynamic admin route support. */

@@ -62,7 +62,7 @@ describe('setup wizard seeding', () => {
     const client = openDb({ url: DB_URL })
     try {
       const tables = await client.execute(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('apps', 'apps_online', 'app_users', 'app_pages', 'app_pages_online', 'users', 'payload_migrations')",
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('apps', 'apps_online', 'app_users', 'app_pages', 'app_pages_online', 'users', 'payload_migrations', 'mcp_oauth_clients', 'mcp_oauth_codes', 'mcp_oauth_tokens')",
       )
       const names = new Set(tables.rows.map((row) => String(row.name)))
       for (const table of [
@@ -73,6 +73,9 @@ describe('setup wizard seeding', () => {
         'app_pages_online',
         'users',
         'payload_migrations',
+        'mcp_oauth_clients',
+        'mcp_oauth_codes',
+        'mcp_oauth_tokens',
       ]) {
         expect(names.has(table), `expected table ${table}`).toBe(true)
       }

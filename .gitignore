@@ -56,3 +56,8 @@ node_modules/
 
 # generated global stylesheet (dedup reference for page styles)
 /public/chaistyles.css
+
+# skills:start
+/.agents/skills/chaibuilder
+/.claude/skills/chaibuilder
+# skills:end

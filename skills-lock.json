@@ -1,17 +1,24 @@
 {
-  "version": 1,
   "skills": {
     "caveman": {
-      "source": "juliusbrussee/caveman",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/caveman/SKILL.md",
-      "computedHash": "1902fa0b569912d0c05736d8d98a72097d9b82719aac88c0c1d03bb546f9176d"
+      "source": "juliusbrussee/caveman",
+      "sourceType": "github"
+    },
+    "chaibuilder": {
+      "computedHash": "3aee3a08f77f4140841a12e2574e50f332dc0775ead20a53791ef1c54248649b",
+      "skillPath": "skills/chaibuilder/SKILL.md",
+      "source": "@chaibuilder/skills",
+      "sourceType": "node_modules",
+      "version": "0.5.0"
     },
     "improve": {
-      "source": "shadcn/improve",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/improve/SKILL.md",
-      "computedHash": "39a9358732dcff385e9e4d3e60b4547856f834e54a58b35e455aa9bd49928c13"
+      "source": "shadcn/improve",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

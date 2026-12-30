@@ -1,23 +1,11 @@
 {
   "skills": {
-    "caveman": {
-      "computedHash": "",
-      "skillPath": "skills/caveman/SKILL.md",
-      "source": "juliusbrussee/caveman",
-      "sourceType": "github"
-    },
     "chaibuilder": {
       "computedHash": "3aee3a08f77f4140841a12e2574e50f332dc0775ead20a53791ef1c54248649b",
       "skillPath": "skills/chaibuilder/SKILL.md",
       "source": "@chaibuilder/skills",
       "sourceType": "node_modules",
       "version": "0.5.0"
-    },
-    "improve": {
-      "computedHash": "",
-      "skillPath": "skills/improve/SKILL.md",
-      "source": "shadcn/improve",
-      "sourceType": "github"
     }
   },
   "version": 2

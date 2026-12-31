@@ -32,7 +32,6 @@ export const getMeUser = async (args?: {
       user = (result.user as User | null) ?? null
     } catch (error) {
       user = null
-      // eslint-disable-next-line no-console
       console.error('getMeUser: failed to verify session', error)
     }
   }

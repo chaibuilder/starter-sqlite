@@ -3,6 +3,6 @@ import { handleChaiActionRequest, type ChaiBuilderRouteProps } from 'chaipro/nex
 import { NextRequest } from 'next/server'
 
 export async function POST(req: NextRequest, props: ChaiBuilderRouteProps) {
-  const cb = await getChaiBuilder(props, req as any)
+  const cb = await getChaiBuilder(props, req)
   return handleChaiActionRequest(req, cb.handleHttpAction)
 }

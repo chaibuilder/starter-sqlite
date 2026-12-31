@@ -3,7 +3,6 @@ import type React from 'react'
 export default function EmbedLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      {/* eslint-disable-next-line react/no-danger */}
       <style
         // biome-ignore lint/security/noDangerouslySetInnerHtml: intentional CSS injection
         dangerouslySetInnerHTML={{

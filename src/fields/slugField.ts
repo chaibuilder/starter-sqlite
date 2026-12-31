@@ -1,4 +1,4 @@
-import type { Field, FieldHook } from 'payload'
+import type { Field, FieldHook, TextField } from 'payload'
 
 /** Lower-case, hyphen-separated: "My First Post!" -> "my-first-post". */
 const formatSlug = (input: string): string =>
@@ -24,7 +24,7 @@ export const slugField = (
   options: {
     localized?: boolean
     required?: boolean
-    admin?: any
+    admin?: TextField['admin']
     /** Field the slug is generated from when left empty. Defaults to `title`. */
     sourceField?: string
   } = {},

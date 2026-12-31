@@ -20,6 +20,7 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { resolveChaiAppUserAccess } from 'chaipro/nextjs/server'
 import { resolveAppId } from 'chaipro/payload'
 import { headers } from 'next/headers'
+import Image from 'next/image'
 import { redirect } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
@@ -49,7 +50,7 @@ function ErrorView({ title, message }: { title: string; message: string }) {
     <main className="oauth-shell">
       <section className="oauth-card">
         <div className="oauth-brand">
-          <img src="/favicon.svg" alt="ChaiBuilder Logo" width={28} height={28} />
+          <Image src="/favicon.svg" alt="ChaiBuilder Logo" width={28} height={28} unoptimized />
           <span className="oauth-brand-name">ChaiBuilder</span>
           <span className="oauth-badge">MCP OAuth</span>
         </div>
@@ -189,7 +190,7 @@ export default async function OAuthAuthorizePage({
       <main className="oauth-shell">
         <section className="oauth-card">
           <div className="oauth-brand">
-            <img src="/favicon.svg" alt="ChaiBuilder Logo" width={28} height={28} />
+            <Image src="/favicon.svg" alt="ChaiBuilder Logo" width={28} height={28} unoptimized />
             <span className="oauth-brand-name">ChaiBuilder</span>
             <span className="oauth-badge">MCP OAuth</span>
           </div>
@@ -220,7 +221,7 @@ export default async function OAuthAuthorizePage({
     <main className="oauth-shell">
       <section className="oauth-card">
         <div className="oauth-brand">
-          <img src="/favicon.svg" alt="ChaiBuilder Logo" width={28} height={28} />
+          <Image src="/favicon.svg" alt="ChaiBuilder Logo" width={28} height={28} unoptimized />
           <span className="oauth-brand-name">ChaiBuilder</span>
           <span className="oauth-badge">MCP OAuth</span>
         </div>

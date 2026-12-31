@@ -55,7 +55,7 @@ describe('sitemap when the database is not usable', () => {
     warn.mockRestore()
   })
 
-  it('returns nothing at all before setup has run', async () => {
+  it('returns nothing at all when required env vars are missing', async () => {
     delete process.env.CHAIBUILDER_APP_KEY
 
     await expect(sitemap()).resolves.toEqual([])

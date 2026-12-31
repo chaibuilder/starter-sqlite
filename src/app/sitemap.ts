@@ -2,7 +2,7 @@ import { getChaiBuilder } from '@/chaibuilder.server'
 import chaiConfig from '@chaibuilder-config'
 import payloadConfig from '@payload-config'
 import type { MetadataRoute } from 'next'
-import { getPayload } from 'payload'
+import { getPayload, type CollectionSlug, type TypedLocale } from 'payload'
 import { getServerSideURL } from '@/utilities/getURL'
 import { isConfigured } from '@/lib/is-configured'
 import { appWhere, hasSlugField, resolveAppId } from 'chaipro/payload'
@@ -53,7 +53,7 @@ export function mergeSitemapEntries(entryGroups: MetadataRoute.Sitemap[]): Metad
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // No database to list pages from until setup has been completed.
+  // No database to list pages from until required environment variables are set.
   if (!isConfigured()) return []
 
   // Entries gathered so far, kept outside the try so a failure part-way through
@@ -69,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Turso instance, credentials that changed. Ship what we have; `revalidate`
     // picks the rest up within the hour once the database answers again.
     console.warn(
-      '[sitemap] Could not list pages, so the sitemap is incomplete. This is usually a database that is unreachable or has not been migrated — visit /setup to check.',
+      '[sitemap] Could not list pages, so the sitemap is incomplete. This is usually a database that is unreachable or has not been migrated.',
       error,
     )
     return mergeSitemapEntries([staticEntries])
@@ -90,14 +90,14 @@ async function collectSitemap(
 
   staticEntries.push(
     ...pages
-      .filter((page: any) => page.dynamic === false && page.slug?.trim())
-      .map((page: any) => ({
-        url: toAbsoluteUrl(page.slug),
-        lastModified: page.updatedAt ? new Date(page.updatedAt) : undefined,
+      .filter((page) => page.dynamic === false && typeof page.slug === 'string' && page.slug.trim())
+      .map((page) => ({
+        url: toAbsoluteUrl(page.slug as string),
+        lastModified: page.updatedAt ? new Date(String(page.updatedAt)) : undefined,
       })),
   )
 
-  const pageTypeKeys = new Set((localConfig.pageTypes ?? []).map((pt: any) => pt.key))
+  const pageTypeKeys = new Set((localConfig.pageTypes ?? []).map((pt) => pt.key))
 
   const collectionEntries: MetadataRoute.Sitemap = []
   const payload = await getPayload({ config: payloadCfg })
@@ -110,7 +110,7 @@ async function collectSitemap(
 
     const localization = payloadCfg.localization
     const locales: string[] = localization
-      ? (localization.locales?.map((l: any) => (typeof l === 'string' ? l : l.code)) ?? ['en'])
+      ? (localization.locales?.map((l) => (typeof l === 'string' ? l : l.code)) ?? ['en'])
       : ['en']
     const defaultLocale: string = localization ? (localization.defaultLocale ?? 'en') : 'en'
 
@@ -120,7 +120,7 @@ async function collectSitemap(
 
       while (true) {
         const result = await payload.find({
-          collection: collection.slug as any,
+          collection: collection.slug as CollectionSlug,
           where: appWhere(
             appId,
             {
@@ -128,7 +128,7 @@ async function collectSitemap(
             },
             APP_FIELD,
           ),
-          locale: locale as any,
+          locale: locale as TypedLocale,
           draft: false,
           limit,
           page,
@@ -143,7 +143,7 @@ async function collectSitemap(
 
         if (bases.length === 0) break
 
-        for (const doc of result.docs as any[]) {
+        for (const doc of result.docs as Array<{ slug?: string | null; updatedAt?: string | null }>) {
           if (!doc.slug?.trim()) continue
 
           for (const base of bases) {

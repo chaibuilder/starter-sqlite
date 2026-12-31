@@ -121,7 +121,7 @@ const chaiConfig: Readonly<ResolvedChaiBuilderServerConfig> = buildChaiBuilderCo
     payloadMediaPlugin(),
     redirectsPlugin(),
     trashPlugin(),
-    aiPlugin(),
+    aiPlugin({ designSystem: true }),
     revisionsPlugin({ drafts: true, maxRevisions: 10 }),
     animationPlugin(),
     // The tools served by the MCP endpoint at `/api/mcp`. Without this plugin the route

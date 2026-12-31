@@ -33,6 +33,8 @@ overrides:
   "@payloadcms/plugin-cloud-storage": "3.97.0"
   "@payloadcms/db-sqlite": "3.97.0"
   "payload": "3.97.0"
+  # keep @modelcontextprotocol/sdk and chaipro on one Zod 4 version so toJSONSchema doesn't mix internals
+  "zod": "4.6.7"
 
 peerDependencyRules:
   # eslint-config-next@16.5.0 officially supports ESLint 10, while these nested plugins still declare <=9

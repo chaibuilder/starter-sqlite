@@ -12,6 +12,7 @@ overrides:
   '@payloadcms/plugin-cloud-storage': 3.97.0
   '@payloadcms/db-sqlite': 3.97.0
   payload: 3.97.0
+  zod: 4.6.7
 
 importers:
 
@@ -22,13 +23,13 @@ importers:
         version: 0.17.4
       '@modelcontextprotocol/sdk':
         specifier: ^1.30.0
-        version: 1.30.0(supports-color@8.1.1)(zod@4.4.3)
+        version: 1.30.0(supports-color@8.1.1)(zod@4.6.7)
       '@next/third-parties':
         specifier: 16.5.0
         version: 16.5.0(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@22.19.9)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
       '@openrouter/ai-sdk-provider':
         specifier: ^2.10.0
-        version: 2.10.0(ai@6.0.353(zod@4.6.7))(zod@4.4.3)
+        version: 2.10.0(ai@6.0.353(zod@4.6.7))(zod@4.6.7)
       '@payloadcms/db-sqlite':
         specifier: 3.97.0
         version: 3.97.0(@opentelemetry/api@1.9.1)(payload@3.97.0(graphql@16.14.2)(supports-color@8.1.1)(typescript@5.7.3))(supports-color@8.1.1)
@@ -55,7 +56,7 @@ importers:
         version: 0.5.11(tailwindcss@4.3.4)
       chaipro:
         specifier: 0.6.2
-        version: 0.6.2(5c1eda434b7056e2e6153bf2b3d40090)
+        version: 0.6.2(13548ef55d0b6d65617c23b93fe33ea7)
       cnfast:
         specifier: ^0.0.8
         version: 0.0.8
@@ -108,6 +109,9 @@ importers:
         specifier: 4.3.4
         version: 4.3.4
     devDependencies:
+      '@chaibuilder/skills':
+        specifier: ^0.5.0
+        version: 0.5.0
       '@playwright/test':
         specifier: 1.58.2
         version: 1.58.2
@@ -181,13 +185,13 @@ packages:
     resolution: {integrity: sha512-f2yPYFvXFH6UZkPQOnqCiwjINXjKdR8fouckz7PhGcNBe6QMgaNfFCeJydFqi0LJHtcCLgyGEPgMhu1rdCEfhQ==}
     engines: {node: '>=18'}
     peerDependencies:
-      zod: ^3.25.76 || ^4.1.8
+      zod: 4.6.7
 
   '@ai-sdk/provider-utils@4.0.69':
     resolution: {integrity: sha512-j4coUNodGSDug1pGqmBOdRJKSoJ+QwbVs+gsfufLUx6YPuO87b3Q5ryUfsk1G5xL7IvGLFH+SNih26Oh8Ucv2Q==}
     engines: {node: '>=18.17'}
     peerDependencies:
-      zod: ^3.25.76 || ^4.1.8
+      zod: 4.6.7
 
   '@ai-sdk/provider@3.0.19':
     resolution: {integrity: sha512-5lWq7zSfRaU5ylDESn3sDQjgGl2AI1vjZKO/6JY3aFW70ct4zcP1kN+ZUYOuTXr28fVsYbyu2YFhddLdIgQFZQ==}
@@ -380,6 +384,9 @@ packages:
 
   '@cacheable/utils@2.5.2':
     resolution: {integrity: sha512-tg+/fHidqcD3cDa1n3CzrGjCVL9UzxP4UORvMgNtR1qSa3k95v8qkD3JfigHJwkoyec3ewI4pDlSIvWbs709pQ==}
+
+  '@chaibuilder/skills@0.5.0':
+    resolution: {integrity: sha512-2qMIdwXGgsNKbNUp8ovavnAChlXkNSV6k5N2MKfQ6c+3ll0QxxMMnuR39ADT4IDfXi7nGvPuZjDbYbOvLFHqkA==}
 
   '@cronvel/get-pixels@3.4.1':
     resolution: {integrity: sha512-gB5C5nDIacLUdsMuW8YsM9SzK3vaFANe4J11CVXpovpy7bZUGrcJKmc6m/0gWG789pKr6XSZY2aEetjFvSRw5g==}
@@ -1719,7 +1726,7 @@ packages:
     engines: {node: '>=18'}
     peerDependencies:
       '@cfworker/json-schema': ^4.1.1
-      zod: ^3.25 || ^4.0
+      zod: 4.6.7
     peerDependenciesMeta:
       '@cfworker/json-schema':
         optional: true
@@ -1907,7 +1914,7 @@ packages:
     engines: {node: '>=18'}
     peerDependencies:
       ai: ^6.0.0
-      zod: ^3.25.0 || ^4.0.0
+      zod: 4.6.7
 
   '@opentelemetry/api@1.9.1':
     resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
@@ -3492,7 +3499,7 @@ packages:
     resolution: {integrity: sha512-kWv3NHZNILtJSQgnA8dWclVzCahhzbXwwX0nW6/zE6Ci0UOS61ZTy4REL4Fo8ySCqD5wdQu1PaDxhNo7VHZ4nw==}
     engines: {node: '>=18'}
     peerDependencies:
-      zod: ^3.25.76 || ^4.1.8
+      zod: 4.6.7
 
   ajv-formats@2.1.1:
     resolution: {integrity: sha512-Wx0Kx52hxE7C18hkMEggYlEifqWZtYaRgouJor+WMdPnQyEK13vgEWyVNup7SoeeoLMsr4kf5h6dOW11I15MUA==}
@@ -7187,16 +7194,13 @@ packages:
   zod-to-json-schema@3.25.2:
     resolution: {integrity: sha512-O/PgfnpT1xKSDeQYSCfRI5Gy3hPf91mKVDuYLUHZJMiDFptvP41MSnWofm8dnCm0256ZNfZIM7DSzuSMAFnjHA==}
     peerDependencies:
-      zod: ^3.25.28 || ^4
+      zod: 4.6.7
 
   zod-validation-error@4.0.2:
     resolution: {integrity: sha512-Q6/nZLe6jxuU80qb/4uJ4t5v2VEZ44lzQjPDhYJNztRQ4wyWc6VF3D3Kb/fAuPetZQnhS3hnajCf9CsWesghLQ==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
-      zod: ^3.25.0 || ^4.0.0
-
-  zod@4.4.3:
-    resolution: {integrity: sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ==}
+      zod: 4.6.7
 
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
@@ -7561,6 +7565,8 @@ snapshots:
     dependencies:
       hashery: 3.0.6
       keyv: 5.6.0
+
+  '@chaibuilder/skills@0.5.0': {}
 
   '@cronvel/get-pixels@3.4.1':
     dependencies:
@@ -8640,7 +8646,7 @@ snapshots:
   '@libsql/win32-x64-msvc@0.5.29':
     optional: true
 
-  '@modelcontextprotocol/sdk@1.30.0(supports-color@8.1.1)(zod@4.4.3)':
+  '@modelcontextprotocol/sdk@1.30.0(supports-color@8.1.1)(zod@4.6.7)':
     dependencies:
       '@hono/node-server': 2.1.1(hono@4.13.8)
       ajv: 8.20.0
@@ -8657,8 +8663,8 @@ snapshots:
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
       raw-body: 3.0.2
-      zod: 4.4.3
-      zod-to-json-schema: 3.25.2(zod@4.4.3)
+      zod: 4.6.7
+      zod-to-json-schema: 3.25.2(zod@4.6.7)
     transitivePeerDependencies:
       - supports-color
 
@@ -8795,10 +8801,10 @@ snapshots:
       '@onwrite/quadro-browser': 0.3.2
       '@onwrite/quadro-core': 0.3.2
 
-  '@openrouter/ai-sdk-provider@2.10.0(ai@6.0.353(zod@4.6.7))(zod@4.4.3)':
+  '@openrouter/ai-sdk-provider@2.10.0(ai@6.0.353(zod@4.6.7))(zod@4.6.7)':
     dependencies:
       ai: 6.0.353(zod@4.6.7)
-      zod: 4.4.3
+      zod: 4.6.7
 
   '@opentelemetry/api@1.9.1': {}
 
@@ -10742,7 +10748,7 @@ snapshots:
 
   chai@6.3.0: {}
 
-  chaipro@0.6.2(5c1eda434b7056e2e6153bf2b3d40090):
+  chaipro@0.6.2(13548ef55d0b6d65617c23b93fe33ea7):
     dependencies:
       '@ai-sdk/react': 3.0.356(react@19.3.1)(zod@4.6.7)
       '@floating-ui/dom': 1.7.4
@@ -10827,9 +10833,9 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@libsql/client': 0.17.4
-      '@modelcontextprotocol/sdk': 1.30.0(supports-color@8.1.1)(zod@4.4.3)
+      '@modelcontextprotocol/sdk': 1.30.0(supports-color@8.1.1)(zod@4.6.7)
       '@next/third-parties': 16.5.0(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@22.19.9)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
-      '@openrouter/ai-sdk-provider': 2.10.0(ai@6.0.353(zod@4.6.7))(zod@4.4.3)
+      '@openrouter/ai-sdk-provider': 2.10.0(ai@6.0.353(zod@4.6.7))(zod@4.6.7)
       '@payloadcms/richtext-lexical': 3.97.0(355cac395945dca0ddb4a2a2b4bbf2e8)
       '@payloadcms/ui': 3.97.0(@types/react@19.2.14)(monaco-editor@0.55.1)(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@22.19.9)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(supports-color@8.1.1)(typescript@5.7.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(typescript@5.7.3)
       '@tailwindcss/postcss': 4.3.4
@@ -11518,8 +11524,8 @@ snapshots:
       '@babel/parser': 7.29.7
       eslint: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
       hermes-parser: 0.25.1
-      zod: 4.4.3
-      zod-validation-error: 4.0.2(zod@4.4.3)
+      zod: 4.6.7
+      zod-validation-error: 4.0.2(zod@4.6.7)
     transitivePeerDependencies:
       - supports-color
 
@@ -14824,15 +14830,13 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-  zod-to-json-schema@3.25.2(zod@4.4.3):
+  zod-to-json-schema@3.25.2(zod@4.6.7):
     dependencies:
-      zod: 4.4.3
+      zod: 4.6.7
 
-  zod-validation-error@4.0.2(zod@4.4.3):
+  zod-validation-error@4.0.2(zod@4.6.7):
     dependencies:
-      zod: 4.4.3
-
-  zod@4.4.3: {}
+      zod: 4.6.7
 
   zod@4.6.7: {}
 

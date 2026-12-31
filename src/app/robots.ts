@@ -7,7 +7,7 @@ import { getServerSideURL } from '@/utilities/getURL'
  * groups.
  */
 export function getRobotsDisallowPaths(): readonly string[] {
-  return [`${adminUrl()}/`, '/api/', '/next/']
+  return [`${adminUrl()}/`, '/api/', '/next/', '/oauth/']
 }
 
 /** @deprecated Use getRobotsDisallowPaths() for dynamic admin route support. */

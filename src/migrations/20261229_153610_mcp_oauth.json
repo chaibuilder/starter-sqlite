@@ -3164,6 +3164,375 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "mcp_oauth_clients": {
+      "name": "mcp_oauth_clients",
+      "columns": {
+        "clientId": {
+          "name": "clientId",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "clientSecretHash": {
+          "name": "clientSecretHash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "clientName": {
+          "name": "clientName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "clientUri": {
+          "name": "clientUri",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "logoUri": {
+          "name": "logoUri",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "redirectUris": {
+          "name": "redirectUris",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grantTypes": {
+          "name": "grantTypes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "responseTypes": {
+          "name": "responseTypes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tokenEndpointAuthMethod": {
+          "name": "tokenEndpointAuthMethod",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'client_secret_post'"
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(datetime('now'))"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "mcp_oauth_codes": {
+      "name": "mcp_oauth_codes",
+      "columns": {
+        "codeHash": {
+          "name": "codeHash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "familyId": {
+          "name": "familyId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "clientId": {
+          "name": "clientId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "appId": {
+          "name": "appId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "redirectUri": {
+          "name": "redirectUri",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "codeChallenge": {
+          "name": "codeChallenge",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "codeChallengeMethod": {
+          "name": "codeChallengeMethod",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'S256'"
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "resource": {
+          "name": "resource",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expiresAt": {
+          "name": "expiresAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "usedAt": {
+          "name": "usedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(datetime('now'))"
+        }
+      },
+      "indexes": {
+        "mcp_oauth_codes_client_idx": {
+          "name": "mcp_oauth_codes_client_idx",
+          "columns": [
+            "clientId"
+          ],
+          "isUnique": false
+        },
+        "mcp_oauth_codes_expires_idx": {
+          "name": "mcp_oauth_codes_expires_idx",
+          "columns": [
+            "expiresAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "mcp_oauth_codes_clientId_mcp_oauth_clients_clientId_fk": {
+          "name": "mcp_oauth_codes_clientId_mcp_oauth_clients_clientId_fk",
+          "tableFrom": "mcp_oauth_codes",
+          "tableTo": "mcp_oauth_clients",
+          "columnsFrom": [
+            "clientId"
+          ],
+          "columnsTo": [
+            "clientId"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "mcp_oauth_tokens": {
+      "name": "mcp_oauth_tokens",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "familyId": {
+          "name": "familyId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tokenHash": {
+          "name": "tokenHash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tokenType": {
+          "name": "tokenType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "clientId": {
+          "name": "clientId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "appId": {
+          "name": "appId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "resource": {
+          "name": "resource",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expiresAt": {
+          "name": "expiresAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revokedAt": {
+          "name": "revokedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "lastUsedAt": {
+          "name": "lastUsedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(datetime('now'))"
+        }
+      },
+      "indexes": {
+        "mcp_oauth_tokens_hash_idx": {
+          "name": "mcp_oauth_tokens_hash_idx",
+          "columns": [
+            "tokenHash"
+          ],
+          "isUnique": true
+        },
+        "mcp_oauth_tokens_family_idx": {
+          "name": "mcp_oauth_tokens_family_idx",
+          "columns": [
+            "familyId"
+          ],
+          "isUnique": false
+        },
+        "mcp_oauth_tokens_user_app_idx": {
+          "name": "mcp_oauth_tokens_user_app_idx",
+          "columns": [
+            "userId",
+            "appId"
+          ],
+          "isUnique": false
+        },
+        "mcp_oauth_tokens_client_idx": {
+          "name": "mcp_oauth_tokens_client_idx",
+          "columns": [
+            "clientId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "mcp_oauth_tokens_clientId_mcp_oauth_clients_clientId_fk": {
+          "name": "mcp_oauth_tokens_clientId_mcp_oauth_clients_clientId_fk",
+          "tableFrom": "mcp_oauth_tokens",
+          "tableTo": "mcp_oauth_clients",
+          "columnsFrom": [
+            "clientId"
+          ],
+          "columnsTo": [
+            "clientId"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "users_sessions": {
       "name": "users_sessions",
       "columns": {
@@ -3337,13 +3706,6 @@
         },
         "hash": {
           "name": "hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "reset_password_requested_at": {
-          "name": "reset_password_requested_at",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -3597,13 +3959,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "blog_locales_parent_id_idx": {
-          "name": "blog_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -4067,13 +4422,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "_blog_v_locales_parent_id_idx": {
-          "name": "_blog_v_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -4368,13 +4716,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "blog_categories_locales_parent_id_idx": {
-          "name": "blog_categories_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -4626,13 +4967,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "_blog_categories_v_locales_parent_id_idx": {
-          "name": "_blog_categories_v_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -4840,13 +5174,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "media_locales_parent_id_idx": {
-          "name": "media_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -5213,13 +5540,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "site_config_locales_parent_id_idx": {
-          "name": "site_config_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -5703,13 +6023,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "_site_config_v_locales_parent_id_idx": {
-          "name": "_site_config_v_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -5957,13 +6270,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "menus_items_children_locales_parent_id_idx": {
-          "name": "menus_items_children_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -6115,13 +6421,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "menus_items_locales_parent_id_idx": {
-          "name": "menus_items_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -6364,13 +6663,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "_menus_v_version_items_children_locales_parent_id_idx": {
-          "name": "_menus_v_version_items_children_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -6529,13 +6821,6 @@
             "_parent_id"
           ],
           "isUnique": true
-        },
-        "_menus_v_version_items_locales_parent_id_idx": {
-          "name": "_menus_v_version_items_locales_parent_id_idx",
-          "columns": [
-            "_parent_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -7345,6 +7630,6 @@
   "internal": {
     "indexes": {}
   },
-  "id": "8aeed50e-c667-4ee4-b8d8-1ce6e86bd465",
+  "id": "e5b4ad7e-9036-498e-87e0-2e0be9e15a4c",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

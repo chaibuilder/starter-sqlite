@@ -115,6 +115,10 @@ const chaiConfig: Readonly<ResolvedChaiBuilderServerConfig> = buildChaiBuilderCo
     url: process.env.DATABASE_URL || 'file:/tmp/chai-placeholder.db',
     authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
   }),
+  features: {
+    siteLayout: true,
+    ai: false,
+  },
   plugins: [
     // Payload-backed DAM (asset actions + media trash entity). Non-Payload
     // hosts would register mediaPlugin({ storage }) instead.

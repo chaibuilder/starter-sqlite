@@ -22,7 +22,6 @@
     "@libsql/client": "^0.17.4",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@next/third-parties": "16.5.0",
-    "@openrouter/ai-sdk-provider": "^2.10.0",
     "@payloadcms/db-sqlite": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/plugin-seo": "3.97.0",

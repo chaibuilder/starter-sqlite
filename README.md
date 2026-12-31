@@ -1,117 +1,93 @@
 # ChaiBuilder Starter
 
-A website builder you host yourself, built with Next.js and Payload CMS.
+A self-hosted visual website builder for Next.js and Payload CMS — with a **built-in MCP server** so humans edit visually and AI agents design, edit, and publish pages with the same permissions.
 
 ## Getting started
 
-### 1. The CLI (recommended)
+Paste this prompt into your AI coding agent (Claude Code, Cursor, Codex, Antigravity, or any [Agent Skills](https://agentskills.io)-compatible agent):
 
-```bash
-npx chaibuilder-app create
+```text
+Create a ChaiBuilder NextJS project: chaibuilder.com/SKILL.md
 ```
 
-The CLI walks you through naming the site, creating your login, and connecting a
-database, then scaffolds the project and writes a `.env` with everything filled
-in. When it finishes:
+Your agent asks for your project name, database (local SQLite, Turso, or PostgreSQL), media storage, and admin email — then scaffolds the project, configures `.env`, runs migrations, seeds your admin account and Home page, and starts the app at `http://localhost:3000/admin` with `/api/mcp` ready out of the box.
 
-```bash
-pnpm install
-pnpm dev
+> Requires Node.js `^22.22.2 || ^24.15.0 || >=26` (24 LTS recommended) and pnpm 9+.
+
+## Built-in MCP support (`/api/mcp`)
+
+Every ChaiBuilder site ships with a [Model Context Protocol](https://modelcontextprotocol.io) server at `/api/mcp`, enabling **Claude Code, Cursor, Claude Desktop, VS Code, Codex, Antigravity**, and other Streamable HTTP MCP clients to manage your website in plain language.
+
+### What AI agents can do over MCP
+
+- **Pages & blocks:** create, read, edit, duplicate, translate, and publish/unpublish pages and blocks.
+- **Design system & theme:** read and save your design system, audit and fix page designs, update design tokens, and publish site themes.
+- **Media, SEO & redirects:** upload images, update page SEO metadata, and manage URL redirects.
+- **Revisions & drafts:** compare and restore page revisions — edits land as drafts with live preview links before going live.
+- **Permission-scoped & reversible:** authenticated per user via API key (browser cookies are stripped), enforcing that user's exact ChaiBuilder role (`admin`, `editor`, or `designer`).
+
+### Connect your AI client
+
+1. Open your user in `/admin` and enable **Enable API Key**.
+2. Ask your agent to configure your client using `@chaibuilder/skills`:
+
+```text
+Connect my AI client to this ChaiBuilder site's /api/mcp endpoint.
 ```
 
-Sign in at `http://localhost:3000/admin` and start building.
+Once connected, prompt your MCP client directly against your live or local site:
 
-### 2. Configuring by hand
+- `Create a /pricing page using our design system with three tiers and an FAQ section.`
+- `Audit the Home page against our design system and fix any layout or token issues.`
+- `Update the SEO title and description for /about and upload the new hero image.`
+- `Compare the latest draft of /pricing with the previous revision, then publish it.`
 
-Copy the example file and fill in your environment variables:
+Full MCP guide: [chaibuilder.com/docs/ai/mcp-setup](https://www.chaibuilder.com/docs/ai/mcp-setup).
 
-```bash
-cp .env.example .env      # fill in DATABASE_URL, PAYLOAD_SECRET, CHAIBUILDER_APP_KEY
-pnpm install
-pnpm payload migrate
-pnpm dev
+## Agent Skills (`@chaibuilder/skills`)
+
+All project setup and maintenance workflows live in [`@chaibuilder/skills`](https://www.npmjs.com/package/@chaibuilder/skills).
+
+To add them to an existing project, prompt your agent:
+
+```text
+Install the @chaibuilder/skills agent skills in this project.
 ```
 
-Requires Node.js `^22.22.2 || ^24.15.0 || >=26` (24 LTS recommended) and pnpm 9+.
+Then ask for any task in plain language — your agent loads the matching guide automatically:
+
+| Workflow | Example prompt | Skill guide |
+| --- | --- | --- |
+| **Connect an AI client (MCP)** | `Connect my AI client to this site's /api/mcp endpoint` | `connect-mcp` |
+| **Deploy to Vercel** | `Deploy this ChaiBuilder project to Vercel with Turso` | `deploy-vercel` |
+| **Deploy to Cloudflare Workers** | `Deploy this ChaiBuilder project to Cloudflare Workers` | `deploy-cloudflare` |
+| **Configure media storage** | `Configure Cloudflare R2, Amazon S3, or Supabase storage for media uploads` | `configure-storage-bucket` |
+| **Create a custom block** | `Create a custom ChaiBuilder pricing table block` | `create-custom-block` |
+| **Add languages** | `Enable multilingual support with French and Spanish locales` | `add-multilingual` |
+| **Toggle editor features** | `Enable dark mode and configure ChaiBuilder editor plugins` | `toggle-builder-flags` |
+| **Upgrade ChaiBuilder** | `Upgrade chaipro to the latest version and verify the build` | `upgrade-chaipro` |
+
+For Payload CMS collections, fields, hooks, access control, or database migrations, this starter also includes the Payload skill at [`.agents/skills/payload`](./.agents/skills/payload/SKILL.md) — just prompt your agent with what you need.
 
 ## Environment variables
 
-The CLI generates these for you, or you can set them by hand. See
-[`.env.example`](./.env.example) for the full list with comments.
+Your agent (via [chaibuilder.com/SKILL.md](https://chaibuilder.com/SKILL.md) and `@chaibuilder/skills`) manages these automatically. See [`.env.example`](./.env.example) for the full list.
 
-| Variable                                                    | Required             | What it is                                                                                                                               |
-| ----------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                              | Yes                  | Where content is stored. A local file, or a `libsql://` address for a hosted database.                                                   |
-| `DATABASE_AUTH_TOKEN`                                       | For hosted databases | The token that grants access to it.                                                                                                      |
-| `PAYLOAD_SECRET`                                            | Yes                  | Signs login sessions. Generate with `openssl rand -hex 32`.                                                                              |
-| `CHAIBUILDER_APP_KEY`                                       | Yes                  | Identifies your site in the database.                                                                                                    |
-| `NEXT_PUBLIC_SERVER_URL`                                    | Recommended          | Your site's public address, used in sitemaps and share links.                                                                            |
-| `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Recommended          | Object storage for uploads. **Without these, uploaded images are lost on every deploy.** `S3_ENDPOINT` is also needed for Cloudflare R2. |
-| `AI_GATEWAY_API_KEY`                                        | Optional             | Enables AI-assisted editing through the Vercel AI Gateway.                                                                               |
-| `PAYLOAD_ADMIN_ROUTE`                                       | Optional             | Serves the admin panel from a custom path.                                                                                               |
-
-## Media storage
-
-Hosts like Vercel and Netlify do not keep files that your site writes to disk, so
-uploads must go to object storage. Cloudflare R2 and Amazon S3 both work:
-
-1. Create a bucket.
-2. Create an API token for it with read and write access.
-3. Add `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (plus
-   `S3_ENDPOINT` for R2) to your environment variables and redeploy.
-
-## Database migrations
-
-Database tables are created from the migrations in `src/migrations`. They are
-deliberately **not** applied automatically on every production start: against a
-database whose tables came from `PAYLOAD_DB_PUSH`, Payload asks an interactive
-"data loss will occur" question that a build or a serverless boot cannot answer.
-Apply migrations explicitly:
-
-```bash
-pnpm payload migrate           # apply pending migrations
-pnpm payload migrate:create    # create one after changing a collection
-```
-
-## Useful commands
-
-| Command         | What it does                 |
-| --------------- | ---------------------------- |
-| `pnpm dev`      | Start the development server |
-| `pnpm build`    | Build for production         |
-| `pnpm start`    | Run the production build     |
-| `pnpm test:int` | Run integration tests        |
-| `pnpm test:e2e` | Run end-to-end tests         |
-
-## AI agents (MCP)
-
-This site exposes a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at
-`/api/mcp` with built-in **OAuth 2.1** (RFC 9728 Protected Resource Metadata, RFC 8414
-Authorization Server Metadata, RFC 7591 Dynamic Client Registration, PKCE S256, refresh token
-rotation, and RFC 7009 revocation).
-
-**Connecting an MCP client (Claude, Cursor, VS Code, …):**
-
-1. Add `<your-site>/api/mcp` as a remote MCP server in your client — no API keys or external
-   OAuth app configuration required.
-2. When the client connects, it automatically discovers OAuth metadata, registers itself, and
-   opens `/oauth/authorize` in your browser.
-3. Sign in with your site account and approve the requested permissions (`mcp:read`, `mcp:write`,
-   `mcp:publish`).
-
-For headless scripts or clients that do not support OAuth, per-user API keys also remain
-supported: open your user in the admin panel, tick **Enable API Key**, and pass the generated
-key as a `Bearer` token.
-
-An agent acts with at most the permissions of the authenticated user's site role (`app_users`)
-clamped to the granted OAuth scopes — an unauthenticated request is refused with a `401` rather
-than falling back to a browser session, edits land as drafts until published, and every change
-is versioned and reversible. A site created before this migration needs `pnpm payload migrate`
-run against its database. Each refused request is logged on the server with the reason,
-prefixed `[mcp] Refused`. See
-[chaibuilder.com/docs/ai/mcp-setup](https://www.chaibuilder.com/docs/ai/mcp-setup) for the full
-guide.
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Local SQLite file or hosted `libsql://` URL. |
+| `DATABASE_AUTH_TOKEN` | Hosted DBs | Auth token for your hosted database. |
+| `PAYLOAD_SECRET` | Yes | Signs login sessions (generated automatically during setup). |
+| `CHAIBUILDER_APP_KEY` | Yes | Canonical UUID identifying your site in the database. |
+| `NEXT_PUBLIC_SERVER_URL` | Recommended | Your site's public URL, used for sitemaps and share links. |
+| `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Recommended | S3-compatible object storage for uploads (required on serverless hosts). Add `S3_ENDPOINT` for Cloudflare R2 or Supabase. |
+| `AI_GATEWAY_API_KEY` | Optional | Enables AI-assisted editing via the Vercel AI Gateway. |
+| `OPENROUTER_API_KEY` | Optional | Enables AI-assisted editing via [OpenRouter](https://openrouter.ai) (use this or `AI_GATEWAY_API_KEY`). |
+| `PAYLOAD_ADMIN_ROUTE` | Optional | Serves the admin panel from a custom path. |
 
 ## Documentation
 
-Full documentation is at [chaibuilder.com/docs](https://chaibuilder.com/docs).
+- **Docs:** [chaibuilder.com/docs](https://chaibuilder.com/docs)
+- **MCP setup:** [chaibuilder.com/docs/ai/mcp-setup](https://www.chaibuilder.com/docs/ai/mcp-setup)
+- **Scaffold skill:** [chaibuilder.com/SKILL.md](https://chaibuilder.com/SKILL.md)
+- **Agent skills:** [`@chaibuilder/skills`](https://www.npmjs.com/package/@chaibuilder/skills)

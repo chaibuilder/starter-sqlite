@@ -34,8 +34,6 @@ const ALL_STEPS: { id: StepId; title: string }[] = [
   { id: 'review', title: 'Create' },
 ]
 
-const CLI_COMMAND = 'npx chaibuilder-app create'
-
 /**
  * Database credentials already present on this deployment, probed server-side.
  * The auth token deliberately never crosses to the client — when the state is

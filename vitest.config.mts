@@ -1,14 +1,14 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
-import tsconfigPaths from 'vite-tsconfig-paths'
 import path from 'path'
 
 export default defineConfig({
-  plugins: [tsconfigPaths(), react()],
+  plugins: [react()],
   resolve: {
+    tsconfigPaths: true,
     alias: {
-      'server-only': path.resolve(__dirname, './tests/mocks/server-only.ts'),
-      '@chaibuilder-config': path.resolve(__dirname, './tests/mocks/chaibuilder-config.ts'),
+      'server-only': path.resolve(import.meta.dirname, './tests/mocks/server-only.ts'),
+      '@chaibuilder-config': path.resolve(import.meta.dirname, './tests/mocks/chaibuilder-config.ts'),
     },
   },
   test: {

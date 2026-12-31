@@ -64,7 +64,7 @@ describe('password reset', () => {
       })
 
       expect(res.ok).toBe(true)
-    } catch (err) {
+    } catch {
       // If dev server is not running, skip rather than fail the suite
       return
     }

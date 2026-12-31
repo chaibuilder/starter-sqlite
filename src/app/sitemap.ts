@@ -53,7 +53,7 @@ export function mergeSitemapEntries(entryGroups: MetadataRoute.Sitemap[]): Metad
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // No database to list pages from until setup has been completed.
+  // No database to list pages from until required environment variables are set.
   if (!isConfigured()) return []
 
   // Entries gathered so far, kept outside the try so a failure part-way through
@@ -69,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Turso instance, credentials that changed. Ship what we have; `revalidate`
     // picks the rest up within the hour once the database answers again.
     console.warn(
-      '[sitemap] Could not list pages, so the sitemap is incomplete. This is usually a database that is unreachable or has not been migrated — visit /setup to check.',
+      '[sitemap] Could not list pages, so the sitemap is incomplete. This is usually a database that is unreachable or has not been migrated.',
       error,
     )
     return mergeSitemapEntries([staticEntries])

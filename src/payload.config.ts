@@ -21,60 +21,18 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 /**
- * Placeholder connection used when DATABASE_URL is unset. A fresh deployment
- * (e.g. "Deploy to Vercel" with no environment variables) must still boot far
- * enough to serve `/setup`; every other route is redirected there by
- * `src/proxy.ts`, so this database is never actually read from or written to.
+ * Placeholder fallbacks used when env vars are unset (e.g. during CI builds
+ * or type generation without a live `.env`).
  */
 const PLACEHOLDER_DATABASE_URL = 'file:/tmp/chai-placeholder.db'
 const PLACEHOLDER_SECRET = 'chai-unconfigured-placeholder-secret'
 
-export type PayloadConfigOverrides = {
-  /**
-   * Database connection as a single unit. A caller supplying a URL supplies its
-   * token too — merging an override URL with the environment's token would send
-   * one database's credentials to another.
-   */
-  database?: { url: string; authToken?: string }
-  secret?: string
-}
+const databaseUrl = process.env.DATABASE_URL || PLACEHOLDER_DATABASE_URL
+const databaseAuthToken = process.env.DATABASE_AUTH_TOKEN || undefined
+const secret = process.env.PAYLOAD_SECRET || PLACEHOLDER_SECRET
+const mediaStoragePrefix = getMediaStoragePrefix()
 
-/**
- * Media uploads only survive a redeploy when object storage is configured; the
- * `/setup` status page surfaces this so the user is not silently losing files.
- */
-export const mediaStorageActive = Boolean(
-  process.env.BUCKET_NAME && process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY,
-)
-
-/**
- * Resolve which database to connect to.
- *
- * All-or-nothing on purpose: an override supplies both the URL and its token, or
- * neither. Falling back to `DATABASE_AUTH_TOKEN` for an overridden URL would send
- * one database's credentials to another, which fails as a confusing auth error.
- */
-export function resolveDatabase(
-  override?: { url: string; authToken?: string },
-): { url: string; authToken: string | undefined } {
-  if (override) return { url: override.url, authToken: override.authToken || undefined }
-  return {
-    url: process.env.DATABASE_URL || PLACEHOLDER_DATABASE_URL,
-    authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
-  }
-}
-
-/**
- * Builds the Payload config. The overrides let the `/setup` wizard boot a
- * throwaway instance against credentials the user has just typed in, before
- * those credentials exist as environment variables on the deployment.
- */
-export function buildPayloadConfig(overrides: PayloadConfigOverrides = {}) {
-  const { url: databaseUrl, authToken: databaseAuthToken } = resolveDatabase(overrides.database)
-  const secret = overrides.secret || process.env.PAYLOAD_SECRET || PLACEHOLDER_SECRET
-  const mediaStoragePrefix = getMediaStoragePrefix()
-
-  return buildConfig({
+export default buildConfig({
     routes: {
       admin: getAdminRoute(),
     },
@@ -145,7 +103,7 @@ export function buildPayloadConfig(overrides: PayloadConfigOverrides = {}) {
       // `payload.init`, including during `next build`. Against a database whose
       // schema came from Drizzle push, that hits an interactive "data loss will
       // occur" prompt which has nothing to answer it, and the build hangs.
-      // `/setup` migrates explicitly instead; upgrades run `payload migrate`.
+      // Apply migrations explicitly with `pnpm payload migrate`.
     }),
     sharp,
     plugins: [
@@ -191,6 +149,3 @@ export function buildPayloadConfig(overrides: PayloadConfigOverrides = {}) {
         : []),
     ],
   })
-}
-
-export default buildPayloadConfig()

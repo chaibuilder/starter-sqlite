@@ -111,8 +111,7 @@ const aiModels = AI_MODELS.map(({ gateway, openrouter, ...model }) => ({
 const chaiConfig: Readonly<ResolvedChaiBuilderServerConfig> = buildChaiBuilderConfig({
   payloadConfig: config,
   db: createLibsqlDB({
-    // Falls back to a placeholder so a deployment with no environment variables
-    // still boots and can serve `/setup`. See `src/payload.config.ts`.
+    // Falls back to a placeholder so builds/CLI commands without env vars still boot.
     url: process.env.DATABASE_URL || 'file:/tmp/chai-placeholder.db',
     authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
   }),

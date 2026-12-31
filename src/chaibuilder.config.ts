@@ -26,17 +26,13 @@ const chaiConfig: Readonly<ResolvedChaiBuilderServerConfig> = buildChaiBuilderCo
     url: process.env.DATABASE_URL || 'file:/tmp/chai-placeholder.db',
     authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
   }),
-  features: {
-    siteLayout: true,
-    ai: false,
-  },
   plugins: [
     // Payload-backed DAM (asset actions + media trash entity). Non-Payload
     // hosts would register mediaPlugin({ storage }) instead.
     payloadMediaPlugin(),
     redirectsPlugin(),
     trashPlugin(),
-    aiPlugin({ designSystem: true }),
+    aiPlugin(),
     revisionsPlugin({ drafts: true, maxRevisions: 10 }),
     animationPlugin(),
     // The tools served by the MCP endpoint at `/api/mcp`. Without this plugin the route
@@ -48,7 +44,6 @@ const chaiConfig: Readonly<ResolvedChaiBuilderServerConfig> = buildChaiBuilderCo
     mcpPlugin({
       previewUrl: ({ baseUrl, slug }) =>
         `${baseUrl}/next/preview?path=${encodeURIComponent(slug)}`,
-      designSystem: true,
     }),
   ],
   globalDataProvider: asChaiBuilderGlobalProvider({ slug: 'site-config' }),
